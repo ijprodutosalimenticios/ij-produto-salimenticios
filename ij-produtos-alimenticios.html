@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#167a48">
+  <title>IJ Produtos Alimentícios</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--green:#167a48;--dark:#125c38;--bg:#f4f7f5;--card:#fff;--text:#1c2922;--muted:#65736b;--line:#dfe8e2}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+    header{background:var(--green);color:#fff;padding:22px 18px}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;opacity:.9}
+    main{max-width:900px;margin:18px auto;padding:0 14px 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #153d2510}
+    h2{font-size:19px;margin:0 0 12px}label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+    input{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:9px;font:inherit;background:white}
+    button{border:0;border-radius:9px;padding:12px 16px;background:var(--green);color:#fff;font:600 15px inherit;cursor:pointer;margin:8px 6px 0 0}
+    button.secondary{background:#e8f1eb;color:var(--dark)}button:disabled{opacity:.55}
+    .muted{color:var(--muted);font-size:14px}.status{padding:10px 12px;border-radius:9px;background:#eef5f0;margin:10px 0;font-size:14px}
+    .hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+    .metric{background:#f0f7f2;border-radius:10px;padding:14px}.metric strong{display:block;font-size:22px;color:var(--dark)}
+    .nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{background:#e7f0e9;color:var(--dark)}.nav button.active{background:var(--green);color:white}
+    .product{padding:12px 0;border-bottom:1px solid var(--line)}.product:last-child{border:0}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+  </style>
+</head>
+<body>
+<header><h1>IJ Produtos Alimentícios</h1><p>Gestão de vendas, clientes e produtos</p></header>
+<main>
+  <section class="card" id="setup">
+    <h2>Configuração inicial</h2>
+    <p class="muted">Conecte este aplicativo ao seu projeto Supabase. Use somente a chave pública (publishable/anon). Nunca coloque aqui a chave secret ou service_role.</p>
+    <label for="projectUrl">URL do projeto Supabase</label>
+    <input id="projectUrl" placeholder="https://seuprojeto.supabase.co" autocomplete="url">
+    <label for="publicKey">Chave pública (publishable key ou anon key)</label>
+    <input id="publicKey" placeholder="Cole aqui sua chave pública" autocomplete="off">
+    <button id="saveConfig">Salvar configuração neste aparelho</button>
+    <div class="status" id="setupStatus">Aguardando configuração.</div>
+  </section>
+
+  <section class="card hidden" id="login">
+    <h2>Entrar na IJ</h2>
+    <label for="email">E-mail</label><input id="email" type="email" autocomplete="username">
+    <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password">
+    <button id="loginBtn">Entrar</button><button class="secondary" id="logoutBtn">Sair</button>
+    <div class="status" id="loginStatus">Entre com o usuário já criado no Supabase.</div>
+  </section>
+
+  <section class="hidden" id="app">
+    <div class="card">
+      <h2>Painel IJ</h2>
+      <div class="grid">
+        <div class="metric"><strong id="productCount">—</strong><span>Produtos cadastrados</span></div>
+        <div class="metric"><strong id="customerCount">—</strong><span>Clientes cadastrados</span></div>
+        <div class="metric"><strong id="orderCount">—</strong><span>Vendas registradas</span></div>
+      </div>
+      <p class="muted" id="welcome"></p>
+    </div>
+    <div class="card">
+      <div class="nav">
+        <button class="active" data-tab="products">Produtos</button>
+        <button data-tab="customers">Clientes</button>
+        <button data-tab="orders">Vendas</button>
+      </div>
+      <div id="tabContent"><p class="muted">Carregando informações...</p></div>
+      <button class="secondary" id="refreshBtn">Atualizar dados</button>
+    </div>
+  </section>
+  <footer>IJ Produtos Alimentícios • Aplicativo em configuração</footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let client = null, currentTab = 'products', data = {products:[],customers:[],orders:[]};
+  const savedUrl = localStorage.getItem('ij_supabase_url') || '';
+  const savedKey = localStorage.getItem('ij_supabase_key') || '';
+  $('projectUrl').value = savedUrl; $('publicKey').value = savedKey;
+
+  function message(id, text){ $(id).textContent = text; }
+  function connect(){
+    const url = $('projectUrl').value.trim(), key = $('publicKey').value.trim();
+    if(!url || !key){ message('setupStatus','Preencha a URL e a chave pública.'); return false; }
+    if(!window.supabase){ message('setupStatus','Não foi possível carregar a biblioteca. Verifique sua internet.'); return false; }
+    try{
+      client = window.supabase.createClient(url,key);
+      localStorage.setItem('ij_supabase_url',url); localStorage.setItem('ij_supabase_key',key);
+      $('setup').classList.add('hidden'); $('login').classList.remove('hidden');
+      message('loginStatus','Conexão configurada. Entre com seu e-mail e senha do Supabase.');
+      return true;
+    }catch(e){ message('setupStatus','Confira a URL e a chave pública.'); return false; }
+  }
+  $('saveConfig').addEventListener('click',connect);
+  if(savedUrl && savedKey) connect();
+
+  $('loginBtn').addEventListener('click', async()=>{
+    if(!client && !connect()) return;
+    const email=$('email').value.trim(), password=$('password').value;
+    if(!email || !password){message('loginStatus','Informe e-mail e senha.');return;}
+    $('loginBtn').disabled=true; message('loginStatus','Verificando acesso...');
+    const {error}=await client.auth.signInWithPassword({email,password});
+    $('loginBtn').disabled=false;
+    if(error){message('loginStatus','Não foi possível entrar: '+error.message);return;}
+    await showApp();
+  });
+  $('logoutBtn').addEventListener('click',async()=>{
+    if(client) await client.auth.signOut();
+    $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+    message('loginStatus','Você saiu da IJ.');
+  });
+  async function showApp(){
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    const {data:userData}=await client.auth.getUser();
+    message('welcome',userData.user ? 'Conectado: '+userData.user.email : 'Conectado.');
+    await refresh();
+  }
+  async function readTable(table){
+    const {data:rows,error}=await client.from(table).select('*').limit(200);
+    if(error) throw new Error(table+': '+error.message);
+    return rows||[];
+  }
+  async function refresh(){
+    message('tabContent','Buscando dados no Supabase...');
+    try{
+      data.products=await readTable('products');
+      data.customers=await readTable('customers');
+      data.orders=await readTable('orders');
+      $('productCount').textContent=data.products.length;
+      $('customerCount').textContent=data.customers.length;
+      $('orderCount').textContent=data.orders.length;
+      renderTab();
+    }catch(e){message('tabContent','Erro ao consultar o banco: '+e.message+'. Confira se as tabelas e permissões estão configuradas.');}
+  }
+  function displayValue(row, keys){
+    for(const key of keys){ if(row[key]!==undefined && row[key]!==null && row[key]!=='') return row[key]; }
+    return '';
+  }
+  function renderTab(){
+    const host=$('tabContent'); host.innerHTML='';
+    const rows=data[currentTab]||[];
+    const title=document.createElement('h2');
+    title.textContent=currentTab==='products'?'Produtos':currentTab==='customers'?'Clientes':'Vendas';
+    host.appendChild(title);
+    if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent='Nenhum registro encontrado nesta tabela.';host.appendChild(p);return;}
+    rows.forEach(row=>{
+      const item=document.createElement('div');item.className='product';
+      const name=displayValue(row,['name','nome','product_name','customer_name','title','description']) || 'Registro';
+      const detail=Object.entries(row).filter(([k,v])=>!['id','created_at','updated_at'].includes(k)&&v!==null&&typeof v!=='object').slice(0,4).map(([k,v])=>k+': '+v).join(' • ');
+      const strong=document.createElement('strong');strong.textContent=String(name);
+      const small=document.createElement('div');small.className='muted';small.textContent=detail;
+      item.append(strong,small);host.appendChild(item);
+    });
+  }
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+    currentTab=btn.dataset.tab;
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
+    renderTab();
+  }));
+  $('refreshBtn').addEventListener('click',refresh);
+  if(savedUrl && savedKey && client){
+    client.auth.getSession().then(({data:s})=>{if(s.session) showApp();});
+  }
+})();
+</script>
+</body>
+</html>
