@@ -268,8 +268,8 @@ sList.innerHTML=orders.map(o=>`<div class="item"><b>${money(o.total)}</b><p clas
 async function sell(){
 let p=products.find(x=>String(x.id)===String(saleProduct.value)),q=Number(saleQty.value);
 if(!p||q<1)return notice('sMsg','Escolha produto e quantidade válida.',true);
-let total=Number(p.price)*q;
-let {data:o,error}=await db.from('orders').insert({customer_id:saleCustomer.value||null,total,status:'completed',payment_method:payment.value}).select().single();
+let total=Number(p.sale_price)*q;
+let {data:o,error}=await db.from('orders').insert({customer_id:saleCustomer.value||null,total:total,status:'completed',payment_method:payment.value}).select().single();
 if(error)return notice('sMsg','Erro criando venda: '+error.message,true);
 let {error:ie}=await db.from('order_items').insert({order_id:o.id,product_id:p.id,quantity:q,unit_price:p.price,subtotal:total});
 if(ie)return notice('sMsg','Venda criada, mas item não foi salvo: '+ie.message,true);
