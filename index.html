@@ -1,491 +1,289 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IJ Produtos Alimentícios</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --verde:#087a43;
-  --escuro:#075b35;
-  --fundo:#f2f6f3;
-  --branco:#fff;
-  --texto:#203329;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--fundo);
-  color:var(--texto);
-}
-header {
-  background:linear-gradient(135deg,var(--verde),var(--escuro));
-  color:white;
-  padding:25px 18px;
-}
-header h1 {margin:0;font-size:25px}
-header p {margin:8px 0}
-main {max-width:1000px;margin:auto;padding:15px}
-nav {
-  display:flex;
-  gap:7px;
-  overflow-x:auto;
-  padding:10px 0;
-}
-nav button {
-  white-space:nowrap;
-  padding:13px;
-  border:1px solid #ddd;
-  border-radius:12px;
-  background:white;
-  font-weight:bold;
-}
-nav button.active {
-  background:var(--verde);
-  color:white;
-}
-section {display:none}
-section.active {display:block}
-h2 {font-size:23px}
-.card {
-  background:white;
-  border:1px solid #e0e5e1;
-  border-radius:15px;
-  padding:18px;
-  margin:12px 0;
-}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-}
-.metric {
-  background:white;
-  border-radius:15px;
-  padding:18px;
-  border:1px solid #e0e5e1;
-}
-.metric small {color:#777}
-.metric strong {
-  display:block;
-  color:var(--verde);
-  font-size:24px;
-  margin-top:12px;
-}
-input,select {
-  width:100%;
-  padding:13px;
-  margin:7px 0 14px;
-  border:1px solid #ccc;
-  border-radius:9px;
-  background:white;
-  font-size:16px;
-}
-label {font-weight:bold}
-button.action {
-  background:var(--verde);
-  color:white;
-  border:0;
-  padding:14px;
-  border-radius:10px;
-  font-weight:bold;
-  font-size:16px;
-  width:100%;
-  cursor:pointer;
-}
-button.delete {
-  background:#fdeaea;
-  color:#b42323;
-  border:0;
-  padding:10px;
-  border-radius:8px;
-}
-.item {
-  background:white;
-  border:1px solid #e0e5e1;
-  border-radius:13px;
-  padding:15px;
-  margin:10px 0;
-}
-.item h3 {margin:0 0 8px}
-.price {
-  color:var(--verde);
-  font-size:22px;
-  font-weight:bold;
-}
-.row {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-footer {
-  text-align:center;
-  padding:25px;
-  color:#777;
-}
-@media(max-width:500px) {
-  .grid {grid-template-columns:1fr 1fr}
-  .metric strong {font-size:20px}
-}
+:root{--g:#087a43;--d:#075b35;--bg:#f4f7f5;--t:#1c2b22;--gray:#6b786f;--b:#dce7df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial;color:var(--t)}
+header{background:linear-gradient(120deg,var(--g),var(--d));color:white;padding:24px 18px}
+header h1{margin:0 0 8px}
+header p{margin:0}
+.wrap{max-width:950px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;margin:10px 0 20px}
+button{padding:12px 15px;border-radius:10px;border:1px solid var(--b);background:white;font-size:15px;cursor:pointer}
+nav button{white-space:nowrap;font-weight:bold}
+button.primary,nav button.active{background:var(--g);color:white;border-color:var(--g)}
+.panel,.item,.stat{background:white;border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:14px}
+h2{margin:4px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat span{display:block;color:var(--gray);margin-bottom:8px}
+.stat strong,.price{font-size:22px;color:var(--g);font-weight:bold}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:10px;font-size:16px;background:white}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.wide{width:100%;margin-top:14px}
+.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.muted{color:var(--gray)}
+.danger{color:#b42318;background:#fff2f1;border:0}
+.notice{background:#e9f7ef;padding:12px;border-radius:10px;margin:12px 0;word-break:break-word}
+.hidden{display:none!important}
+.small{font-size:13px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 
 <body>
-
 <header>
-  <h1>🟢 IJ Produtos Alimentícios</h1>
-  <p>Sistema de vendas • Clientes • Estoque</p>
-  <span>Gestão comercial</span>
+<h1>🟢 IJ Produtos Alimentícios</h1>
+<p>Sistema de vendas • Clientes • Estoque</p>
 </header>
 
-<main>
+<div class="wrap">
+
+<section id="auth" class="panel">
+<h2>Acessar sistema</h2>
+<p class="muted">Entre com seu usuário do Supabase Authentication.</p>
+<label>E-mail</label>
+<input id="email" type="email">
+<label>Senha</label>
+<input id="password" type="password">
+<button class="primary wide" onclick="login()">Entrar</button>
+<button class="wide" onclick="signup()">Criar usuário</button>
+<div id="authMsg" class="notice hidden"></div>
+<p class="small muted">Use somente a chave pública (publishable/anon). Nunca cole a chave secret ou service_role.</p>
+</section>
+
+<main id="app" class="hidden">
+<button onclick="logout()">Sair da conta</button>
 
 <nav>
-<button class="active" onclick="abrir('inicio',this)">🏠 Início</button>
-<button onclick="abrir('produtos',this)">📦 Produtos</button>
-<button onclick="abrir('clientes',this)">👥 Clientes</button>
-<button onclick="abrir('vendas',this)">🛒 Vendas</button>
-<button onclick="abrir('estoque',this)">📊 Estoque</button>
+<button class="active" onclick="tab('home',this)">🏠 Início</button>
+<button onclick="tab('products',this)">📦 Produtos</button>
+<button onclick="tab('customers',this)">👥 Clientes</button>
+<button onclick="tab('sales',this)">🛒 Vendas</button>
+<button onclick="tab('stock',this)">📊 Estoque</button>
 </nav>
 
-<section id="inicio" class="active">
+<section id="home" class="page">
 <h2>Painel de controle</h2>
-
-<div class="grid">
-<div class="metric">
-<small>Vendas registradas</small>
-<strong id="totalVendas">0</strong>
+<div class="stats">
+<div class="stat"><span>Vendas registradas</span><strong id="nOrders">0</strong></div>
+<div class="stat"><span>Faturamento total</span><strong id="revenue">R$ 0,00</strong></div>
+<div class="stat"><span>Clientes cadastrados</span><strong id="nCustomers">0</strong></div>
+<div class="stat"><span>Produtos cadastrados</span><strong id="nProducts">0</strong></div>
 </div>
-<div class="metric">
-<small>Faturamento total</small>
-<strong id="faturamento">R$ 0,00</strong>
-</div>
-<div class="metric">
-<small>Clientes cadastrados</small>
-<strong id="totalClientes">0</strong>
-</div>
-<div class="metric">
-<small>Produtos cadastrados</small>
-<strong id="totalProdutos">0</strong>
-</div>
-</div>
-
-<div class="card">
+<div class="panel">
 <h3>Bem-vindo à IJ!</h3>
-<p>Organize seus produtos, clientes e vendas em um só lugar.</p>
-<button class="action" onclick="abrir('vendas',document.querySelectorAll('nav button')[3])">
-+ Registrar nova venda
-</button>
-</div>
-
-<div class="card">
-<h3>Últimas vendas</h3>
-<div id="ultimasVendas"></div>
+<p>Cadastre produtos e clientes e registre suas vendas.</p>
+<button class="primary wide" onclick="tab('sales')">＋ Registrar nova venda</button>
 </div>
 </section>
 
-<section id="produtos">
-<h2>Cadastro de produtos</h2>
-
-<div class="card">
-<label>Nome do produto</label>
-<input id="nomeProduto" placeholder="Ex.: Yakult tradicional">
-
-<label>Preço de venda (R$)</label>
-<input id="precoProduto" type="number" step="0.01" placeholder="0,00">
-
-<label>Quantidade em estoque</label>
-<input id="estoqueProduto" type="number" value="0">
-
-<label>Unidade de venda</label>
-<select id="unidadeProduto">
-<option>Unidade</option>
-<option>Cartela com 60 unidades</option>
-<option>Caixa</option>
-</select>
-
-<button class="action" onclick="salvarProduto()">Salvar produto</button>
+<section id="products" class="page hidden">
+<div class="panel">
+<h2>Cadastrar produto</h2>
+<label>Nome</label>
+<input id="pName" placeholder="Yakult tradicional">
+<div class="grid">
+<div><label>Preço (R$)</label><input id="pPrice" type="number" step="0.01" min="0"></div>
+<div><label>Estoque</label><input id="pStock" type="number" min="0" value="0"></div>
 </div>
-
-<h3>Produtos cadastrados</h3>
-<div id="listaProdutos"></div>
+<button class="primary wide" onclick="addProduct()">Salvar produto</button>
+<div id="pMsg" class="notice hidden"></div>
+</div>
+<div class="panel">
+<h2>Produtos cadastrados</h2>
+<div id="pList">Carregando…</div>
+</div>
 </section>
 
-<section id="clientes">
-<h2>Cadastro de clientes</h2>
-
-<div class="card">
-<label>Nome do cliente</label>
-<input id="nomeCliente" placeholder="Nome completo">
-
-<label>Telefone / WhatsApp</label>
-<input id="telefoneCliente" placeholder="DDD + telefone">
-
-<label>Endereço</label>
-<input id="enderecoCliente" placeholder="Rua, número, bairro">
-
-<button class="action" onclick="salvarCliente()">Salvar cliente</button>
+<section id="customers" class="page hidden">
+<div class="panel">
+<h2>Cadastrar cliente</h2>
+<label>Nome</label><input id="cName">
+<label>Telefone / WhatsApp</label><input id="cPhone" type="tel">
+<label>Endereço</label><input id="cAddress">
+<button class="primary wide" onclick="addCustomer()">Salvar cliente</button>
+<div id="cMsg" class="notice hidden"></div>
 </div>
-
-<h3>Clientes cadastrados</h3>
-<div id="listaClientes"></div>
+<div class="panel">
+<h2>Clientes</h2>
+<div id="cList">Carregando…</div>
+</div>
 </section>
 
-<section id="vendas">
+<section id="sales" class="page hidden">
+<div class="panel">
 <h2>Registrar venda</h2>
-
-<div class="card">
 <label>Cliente</label>
-<select id="clienteVenda"></select>
-
+<select id="saleCustomer"><option value="">Venda sem cliente cadastrado</option></select>
 <label>Produto</label>
-<select id="produtoVenda"></select>
-
-<label>Quantidade</label>
-<input id="quantidadeVenda" type="number" value="1" min="1">
-
-<label>Forma de pagamento</label>
-<select id="pagamentoVenda">
-<option>Dinheiro</option>
-<option>Pix</option>
-<option>Cartão</option>
-<option>Fiado</option>
+<select id="saleProduct"></select>
+<div class="grid">
+<div><label>Quantidade</label><input id="saleQty" type="number" min="1" value="1"></div>
+<div><label>Pagamento</label>
+<select id="payment">
+<option>Dinheiro</option><option>Pix</option><option>Cartão</option><option>Fiado</option><option>Outro</option>
 </select>
-
-<button class="action" onclick="registrarVenda()">Confirmar venda</button>
 </div>
-
-<h3>Histórico de vendas</h3>
-<div id="listaVendas"></div>
+</div>
+<button class="primary wide" onclick="sell()">Registrar venda</button>
+<div id="sMsg" class="notice hidden"></div>
+</div>
+<div class="panel">
+<h2>Vendas recentes</h2>
+<div id="sList">Nenhuma venda ainda.</div>
+</div>
 </section>
 
-<section id="estoque">
-<h2>Controle de estoque</h2>
-<p>Confira as quantidades disponíveis de cada produto.</p>
-<div id="listaEstoque"></div>
+<section id="stock" class="page hidden">
+<div class="panel">
+<h2>Estoque atual</h2>
+<div id="stockList"></div>
+</div>
 </section>
 
 </main>
-
-<footer>
-IJ Produtos Alimentícios • Sistema comercial
-</footer>
+</div>
 
 <script>
-let produtos = JSON.parse(localStorage.getItem("ij_produtos") || "null") || [
- {id:1,nome:"Yakult tradicional",preco:105,estoque:0,unidade:"Cartela com 60 unidades"},
- {id:2,nome:"Yakult morango",preco:105,estoque:0,unidade:"Cartela com 60 unidades"},
- {id:3,nome:"Yakult pêssego",preco:105,estoque:0,unidade:"Cartela com 60 unidades"},
- {id:4,nome:"Yakult light",preco:135,estoque:0,unidade:"Cartela com 60 unidades"},
- {id:5,nome:"Yakult 40",preco:126,estoque:0,unidade:"Cartela com 60 unidades"},
- {id:6,nome:"Sofyl",preco:2.70,estoque:0,unidade:"Unidade"},
- {id:7,nome:"Yodel",preco:3.70,estoque:0,unidade:"Unidade"},
- {id:8,nome:"Suco de maçã",preco:3.70,estoque:0,unidade:"Unidade"},
- {id:9,nome:"Tonyu",preco:3.70,estoque:0,unidade:"Unidade"},
- {id:10,nome:"Taffman Ex",preco:4.70,estoque:0,unidade:"Unidade"},
- {id:11,nome:"Hiline",preco:4.70,estoque:0,unidade:"Unidade"}
-];
+// URL do projeto IJ. Cole abaixo sua chave PUBLICABLE/ANON do Supabase.
+const URL_SUPA='https://esmzobocvdanpofvgdif.supabase.co';
+const KEY_SUPA='COLE_AQUI_SUA_CHAVE_PUBLICABLE_DO_SUPABASE';
 
-let clientes = JSON.parse(localStorage.getItem("ij_clientes") || "[]");
-let vendas = JSON.parse(localStorage.getItem("ij_vendas") || "[]");
+const db=window.supabase.createClient(URL_SUPA,KEY_SUPA);
+let products=[],customers=[],orders=[];
 
-function salvarDados(){
- localStorage.setItem("ij_produtos",JSON.stringify(produtos));
- localStorage.setItem("ij_clientes",JSON.stringify(clientes));
- localStorage.setItem("ij_vendas",JSON.stringify(vendas));
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function notice(id,t,err=false){
+let e=document.getElementById(id);
+e.textContent=t;
+e.classList.remove('hidden');
+e.style.background=err?'#fff2f1':'#e9f7ef'
 }
 
-function dinheiro(valor){
- return Number(valor).toLocaleString("pt-BR",{
- style:"currency",currency:"BRL"
- });
+function tab(id,b){
+document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+if(b)b.classList.add('active')
 }
 
-function abrir(id,botao){
- document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(botao) botao.classList.add("active");
- atualizar();
+async function login(){
+let {data,error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+if(error)return notice('authMsg',error.message,true);
+start(data.user)
 }
 
-function salvarProduto(){
- let nome=document.getElementById("nomeProduto").value.trim();
- let preco=parseFloat(document.getElementById("precoProduto").value);
- let estoque=parseInt(document.getElementById("estoqueProduto").value)||0;
- let unidade=document.getElementById("unidadeProduto").value;
-
- if(!nome || isNaN(preco) || preco<0){
- alert("Informe o nome e um preço válido.");
- return;
- }
-
- produtos.push({id:Date.now(),nome,preco,estoque,unidade});
- salvarDados();
- document.getElementById("nomeProduto").value="";
- document.getElementById("precoProduto").value="";
- document.getElementById("estoqueProduto").value="0";
- atualizar();
- alert("Produto cadastrado!");
+async function signup(){
+let {data,error}=await db.auth.signUp({email:email.value.trim(),password:password.value});
+if(error)return notice('authMsg',error.message,true);
+notice('authMsg','Usuário criado. Se necessário, confirme o e-mail e depois entre.');
+if(data.session)start(data.user)
 }
 
-function excluirProduto(id){
- if(confirm("Deseja excluir este produto?")){
- produtos=produtos.filter(p=>p.id!==id);
- salvarDados();
- atualizar();
- }
+async function logout(){
+await db.auth.signOut();
+app.classList.add('hidden');
+auth.classList.remove('hidden')
 }
 
-function editarProduto(id){
- let p=produtos.find(p=>p.id===id);
- let nome=prompt("Nome do produto:",p.nome);
- if(nome===null)return;
- let preco=prompt("Preço de venda:",p.preco);
- if(preco===null)return;
- let estoque=prompt("Quantidade em estoque:",p.estoque);
- if(estoque===null)return;
- p.nome=nome.trim();
- p.preco=parseFloat(preco)||0;
- p.estoque=parseInt(estoque)||0;
- salvarDados();
- atualizar();
+async function start(user){
+auth.classList.add('hidden');
+app.classList.remove('hidden');
+await refresh()
 }
 
-function salvarCliente(){
- let nome=document.getElementById("nomeCliente").value.trim();
- let telefone=document.getElementById("telefoneCliente").value.trim();
- let endereco=document.getElementById("enderecoCliente").value.trim();
-
- if(!nome){
- alert("Informe o nome do cliente.");
- return;
- }
-
- clientes.push({id:Date.now(),nome,telefone,endereco});
- salvarDados();
- document.getElementById("nomeCliente").value="";
- document.getElementById("telefoneCliente").value="";
- document.getElementById("enderecoCliente").value="";
- atualizar();
- alert("Cliente cadastrado!");
+async function refresh(){
+await Promise.all([loadProducts(),loadCustomers(),loadOrders()]);
+dashboard()
 }
 
-function excluirCliente(id){
- if(confirm("Deseja excluir este cliente?")){
- clientes=clientes.filter(c=>c.id!==id);
- salvarDados();
- atualizar();
- }
+async function loadProducts(){
+let {data,error}=await db.from('products').select('*').order('name');
+if(error){notice('pMsg','Erro lendo produtos: '+error.message,true);return}
+products=data||[];
+renderProducts()
 }
 
-function registrarVenda(){
- let clienteId=document.getElementById("clienteVenda").value;
- let produtoId=document.getElementById("produtoVenda").value;
- let quantidade=parseInt(document.getElementById("quantidadeVenda").value);
- let pagamento=document.getElementById("pagamentoVenda").value;
-
- let p=produtos.find(p=>p.id==produtoId);
- let c=clientes.find(c=>c.id==clienteId);
-
- if(!p){
- alert("Cadastre ou selecione um produto.");
- return;
- }
-
- if(!quantidade || quantidade<1){
- alert("Informe a quantidade.");
- return;
- }
-
- let nomeCliente=c?c.nome:"Cliente não identificado";
- let total=p.preco*quantidade;
-
- vendas.unshift({
- id:Date.now(),
- cliente:nomeCliente,
- produto:p.nome,
- quantidade,
- total,
- pagamento,
- data:new Date().toLocaleString("pt-BR")
- });
-
- p.estoque-=quantidade;
- salvarDados();
- atualizar();
- alert("Venda registrada! Total: "+dinheiro(total));
+async function addProduct(){
+let name=pName.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value||0);
+if(!name||!Number.isFinite(price)||price<0)return notice('pMsg','Preencha nome e preço válidos.',true);
+let {error}=await db.from('products').insert({name,price,stock});
+if(error)return notice('pMsg','Falha ao salvar: '+error.message,true);
+pName.value='';
+pPrice.value='';
+pStock.value=0;
+notice('pMsg','Produto salvo no banco Supabase!');
+loadProducts()
 }
 
-function atualizar(){
- document.getElementById("totalVendas").textContent=vendas.length;
- document.getElementById("faturamento").textContent=dinheiro(vendas.reduce((s,v)=>s+v.total,0));
- document.getElementById("totalClientes").textContent=clientes.length;
- document.getElementById("totalProdutos").textContent=produtos.length;
-
- document.getElementById("listaProdutos").innerHTML=produtos.map(p=>`
- <div class="item">
- <h3>${p.nome}</h3>
- <p>Estoque: ${p.estoque} • ${p.unidade}</p>
- <div class="row">
- <span class="price">${dinheiro(p.preco)}</span>
- <button onclick="editarProduto(${p.id})">Editar</button>
- <button class="delete" onclick="excluirProduto(${p.id})">Excluir</button>
- </div>
- </div>`).join("");
-
- document.getElementById("listaClientes").innerHTML=clientes.map(c=>`
- <div class="item">
- <h3>${c.nome}</h3>
- <p>Telefone: ${c.telefone||"-"}</p>
- <p>Endereço: ${c.endereco||"-"}</p>
- <button class="delete" onclick="excluirCliente(${c.id})">Excluir</button>
- </div>`).join("")||"<p>Nenhum cliente cadastrado.</p>";
-
- document.getElementById("clienteVenda").innerHTML=
- '<option value="">Venda sem cliente</option>'+
- clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join("");
-
- document.getElementById("produtoVenda").innerHTML=
- produtos.map(p=>`<option value="${p.id}">${p.nome} - ${dinheiro(p.preco)}</option>`).join("");
-
- document.getElementById("listaVendas").innerHTML=vendas.map(v=>`
- <div class="item">
- <h3>${v.cliente}</h3>
- <p>${v.produto} • Quantidade: ${v.quantidade}</p>
- <p>Pagamento: ${v.pagamento}</p>
- <p>${v.data}</p>
- <span class="price">${dinheiro(v.total)}</span>
- </div>`).join("")||"<p>Nenhuma venda registrada.</p>";
-
- document.getElementById("ultimasVendas").innerHTML=
- vendas.slice(0,5).map(v=>`<p>${v.cliente} — ${dinheiro(v.total)}</p>`).join("")||
- "<p>Suas vendas aparecerão aqui.</p>";
-
- document.getElementById("listaEstoque").innerHTML=produtos.map(p=>`
- <div class="item">
- <h3>${p.nome}</h3>
- <p>Disponível: <strong>${p.estoque}</strong></p>
- <button onclick="entradaEstoque(${p.id})">+ Adicionar estoque</button>
- </div>`).join("");
+async function delProduct(id){
+if(!confirm('Excluir este produto?'))return;
+let {error}=await db.from('products').delete().eq('id',id);
+if(error)return alert(error.message);
+loadProducts()
 }
 
-function entradaEstoque(id){
- let p=produtos.find(p=>p.id===id);
- let q=parseInt(prompt("Quantas unidades deseja adicionar?"));
- if(q>0){
- p.estoque+=q;
- salvarDados();
- atualizar();
- }
+function renderProducts(){
+pList.innerHTML=products.length?products.map(p=>`<div class="item"><div class="itemtop"><b>${esc(p.name)}</b><button class="danger" onclick="delProduct('${p.id}')">Excluir</button></div><p class="muted">Estoque: ${Number(p.stock||0)}</p><div class="price">${money(p.price)}</div></div>`).join(''):'<p class="muted">Nenhum produto cadastrado.</p>';
+nProducts.textContent=products.length;
+saleProduct.innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join('');
+stockList.innerHTML=products.map(p=>`<div class="item"><b>${esc(p.name)}</b><p class="muted">Estoque: ${Number(p.stock||0)}</p></div>`).join('')
 }
 
-atualizar();
+async function loadCustomers(){
+let {data,error}=await db.from('customers').select('*').order('name');
+if(error){notice('cMsg','Erro lendo clientes: '+error.message,true);return}
+customers=data||[];
+cList.innerHTML=customers.map(c=>`<div class="item"><b>${esc(c.name)}</b><p class="muted">${esc(c.phone||'')} ${esc(c.address||'')}</p></div>`).join('')||'<p>Nenhum cliente cadastrado.</p>';
+nCustomers.textContent=customers.length;
+saleCustomer.innerHTML='<option value="">Venda sem cliente cadastrado</option>'+customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')
+}
+
+async function addCustomer(){
+let name=cName.value.trim();
+if(!name)return notice('cMsg','Informe o nome.',true);
+let {error}=await db.from('customers').insert({name,phone:cPhone.value.trim(),address:cAddress.value.trim()});
+if(error)return notice('cMsg','Falha ao salvar: '+error.message,true);
+cName.value=cPhone.value=cAddress.value='';
+notice('cMsg','Cliente salvo no Supabase!');
+loadCustomers()
+}
+
+async function loadOrders(){
+let {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(50);
+if(error){sList.textContent='Ainda não foi possível carregar vendas.';return}
+orders=data||[];
+sList.innerHTML=orders.map(o=>`<div class="item"><b>${money(o.total)}</b><p class="muted">${new Date(o.created_at).toLocaleString('pt-BR')} • ${esc(o.status||'registrada')}</p></div>`).join('')||'<p>Nenhuma venda registrada.</p>'
+}
+
+async function sell(){
+let p=products.find(x=>String(x.id)===String(saleProduct.value)),q=Number(saleQty.value);
+if(!p||q<1)return notice('sMsg','Escolha produto e quantidade válida.',true);
+let total=Number(p.price)*q;
+let {data:o,error}=await db.from('orders').insert({customer_id:saleCustomer.value||null,total,status:'completed',payment_method:payment.value}).select().single();
+if(error)return notice('sMsg','Erro criando venda: '+error.message,true);
+let {error:ie}=await db.from('order_items').insert({order_id:o.id,product_id:p.id,quantity:q,unit_price:p.price,subtotal:total});
+if(ie)return notice('sMsg','Venda criada, mas item não foi salvo: '+ie.message,true);
+notice('sMsg','Venda salva no Supabase. Total: '+money(total));
+await loadOrders();
+dashboard()
+}
+
+function dashboard(){
+nOrders.textContent=orders.length;
+revenue.textContent=money(orders.reduce((s,o)=>s+Number(o.total||0),0))
+}
+
+db.auth.getSession().then(({data})=>{if(data.session)start(data.session.user)});
 </script>
-
 </body>
 </html>
