@@ -3,434 +3,98 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087a43">
 <title>IJ Produtos Alimentícios</title>
 <style>
-:root {
-  --green:#087a43;
-  --dark:#075b35;
-  --light:#e9f7ef;
-  --bg:#f4f7f5;
-  --white:#fff;
-  --text:#1c2b22;
-  --gray:#6b786f;
-  --border:#dce7df;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-}
-header{
-  background:linear-gradient(135deg,var(--green),var(--dark));
-  color:white;padding:22px 18px 25px;
-}
-.brand{font-size:25px;font-weight:800}
-.subtitle{font-size:13px;margin-top:6px;opacity:.85}
-header .tag{
-  display:inline-block;margin-top:14px;background:#ffffff22;
-  padding:7px 12px;border-radius:20px;font-size:12px;
-}
-main{padding:16px;max-width:850px;margin:auto}
-nav{
-  display:grid;grid-template-columns:repeat(5,1fr);
-  gap:6px;margin-bottom:18px;
-}
-nav button{
-  border:1px solid var(--border);background:white;
-  padding:12px 3px;border-radius:12px;font-size:12px;
-  color:var(--text);font-weight:700;
-}
-nav button.active{background:var(--green);color:white}
-h2{font-size:21px;margin:8px 0 16px}
-h3{font-size:16px;margin:0 0 12px}
-.card{
-  background:white;border:1px solid var(--border);
-  border-radius:15px;padding:16px;margin-bottom:14px;
-}
-.stats{
-  display:grid;grid-template-columns:repeat(2,1fr);
-  gap:10px;margin-bottom:15px;
-}
-.stat{
-  background:white;border:1px solid var(--border);
-  padding:15px;border-radius:14px;
-}
-.stat small{color:var(--gray);font-size:12px}
-.stat strong{display:block;font-size:22px;margin-top:8px;color:var(--green)}
-input,select,textarea{
-  width:100%;padding:12px;margin:6px 0 12px;
-  border:1px solid var(--border);border-radius:10px;
-  background:white;font-size:15px;color:var(--text);
-}
-label{font-size:13px;font-weight:700}
-button.primary{
-  background:var(--green);color:white;border:0;
-  border-radius:10px;padding:13px 16px;font-weight:700;
-  font-size:14px;width:100%;cursor:pointer;
-}
-button.secondary{
-  background:var(--light);color:var(--green);border:0;
-  border-radius:9px;padding:10px 12px;font-weight:700;
-  cursor:pointer;
-}
-button.danger{
-  background:#fff0ef;color:#b42318;border:0;
-  padding:9px;border-radius:8px;cursor:pointer;
-}
-.item{
-  border:1px solid var(--border);border-radius:12px;
-  padding:13px;margin-bottom:10px;background:white;
-}
-.item-title{font-weight:700;font-size:15px}
-.item-info{font-size:13px;color:var(--gray);margin-top:6px}
-.item-bottom{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;margin-top:12px;flex-wrap:wrap;
-}
-.price{color:var(--green);font-weight:800;font-size:17px}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1}
-.hidden{display:none!important}
-.notice{font-size:12px;color:var(--gray);line-height:1.5}
-.empty{padding:20px;text-align:center;color:var(--gray)}
-footer{text-align:center;padding:20px;font-size:12px;color:var(--gray)}
-hr{border:0;border-top:1px solid var(--border);margin:15px 0}
-@media(min-width:600px){
-  .stats{grid-template-columns:repeat(4,1fr)}
-  nav button{font-size:14px}
-}
+:root{--green:#087a43;--dark:#075b35;--light:#e9f7ef;--bg:#f4f7f5;--white:#fff;--text:#1c2b22;--gray:#6b786f;--border:#dce7df;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--dark));color:white;padding:24px 20px}
+header h1{margin:0;font-size:25px}header p{margin:8px 0 0;color:#d9f3e4}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px;background:white;border-bottom:1px solid var(--border)}
+nav button{white-space:nowrap;border:1px solid var(--border);background:white;border-radius:12px;padding:12px 15px;font-weight:bold;color:var(--text)}
+nav button.active,button.primary{background:var(--green);color:white;border-color:var(--green)}
+main{max-width:1000px;margin:auto;padding:18px}
+h2{margin:8px 0 18px;font-size:23px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:white;border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #163b2010}
+.metric small{color:var(--gray)}.metric strong{display:block;font-size:25px;color:var(--green);margin-top:10px}
+label{display:block;font-weight:bold;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:white;font-size:16px;color:var(--text)}
+button{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:15px;font-weight:bold;background:#f7faf8;color:var(--text)}
+button.primary{width:100%;margin-top:14px;padding:14px}button.danger{background:#fff0ef;color:var(--red);border-color:#f4d2cf}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item h3{margin:0 0 7px;font-size:17px}.muted{color:var(--gray);font-size:14px}.price{font-size:21px;color:var(--green);font-weight:bold;margin-top:8px}
+.empty{padding:20px;text-align:center;color:var(--gray)}.notice{font-size:13px;color:var(--gray);line-height:1.5}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--border)}.tablewrap{overflow-x:auto}
+footer{text-align:center;color:var(--gray);padding:25px;font-size:13px}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">🟢 IJ Produtos Alimentícios</div>
-  <div class="subtitle">Sistema de vendas • Clientes • Estoque</div>
-  <div class="tag">Gestão comercial</div>
-</header>
-
-<main>
-<nav>
-  <button class="active" onclick="showTab('inicio',this)">🏠 Início</button>
-  <button onclick="showTab('produtos',this)">📦 Produtos</button>
-  <button onclick="showTab('clientes',this)">👥 Clientes</button>
-  <button onclick="showTab('vendas',this)">🛒 Vendas</button>
-  <button onclick="showTab('estoque',this)">📊 Estoque</button>
+<header><h1>🟢 IJ Produtos Alimentícios</h1><p>Sistema de vendas • Clientes • Estoque</p></header>
+<nav id="nav">
+<button data-page="home" class="active">🏠 Início</button><button data-page="products">📦 Produtos</button>
+<button data-page="customers">👥 Clientes</button><button data-page="sales">🛒 Vendas</button>
+<button data-page="stock">📊 Estoque</button><button data-page="reports">📈 Relatórios</button>
 </nav>
-
-<section id="inicio">
-  <h2>Painel de controle</h2>
-  <div class="stats">
-    <div class="stat"><small>Vendas registradas</small><strong id="totalVendas">0</strong></div>
-    <div class="stat"><small>Faturamento total</small><strong id="faturamento">R$ 0,00</strong></div>
-    <div class="stat"><small>Clientes cadastrados</small><strong id="totalClientes">0</strong></div>
-    <div class="stat"><small>Produtos cadastrados</small><strong id="totalProdutos">0</strong></div>
-  </div>
-  <div class="card">
-    <h3>Bem-vindo à IJ!</h3>
-    <p>Organize seus produtos, clientes e vendas em um só lugar.</p>
-    <button class="primary" onclick="showTab('vendas',document.querySelectorAll('nav button')[3])">＋ Registrar nova venda</button>
-  </div>
-  <div class="card">
-    <h3>Últimas vendas</h3>
-    <div id="ultimasVendas"></div>
-  </div>
-</section>
-
-<section id="produtos" class="hidden">
-  <h2>Catálogo de produtos</h2>
-  <div class="card">
-    <h3>Adicionar produto</h3>
-    <label>Nome do produto</label>
-    <input id="pNome" placeholder="Ex.: Yakult tradicional">
-    <label>Preço de venda (R$)</label>
-    <input id="pPreco" type="number" step="0.01" placeholder="0,00">
-    <label>Quantidade em estoque</label>
-    <input id="pEstoque" type="number" placeholder="0">
-    <button class="primary" onclick="addProduto()">Salvar produto</button>
-  </div>
-  <div id="listaProdutos"></div>
-</section>
-
-<section id="clientes" class="hidden">
-  <h2>Cadastro de clientes</h2>
-  <div class="card">
-    <h3>Novo cliente</h3>
-    <label>Nome</label>
-    <input id="cNome" placeholder="Nome do cliente">
-    <label>Telefone / WhatsApp</label>
-    <input id="cTelefone" placeholder="DDD + número">
-    <label>Endereço</label>
-    <input id="cEndereco" placeholder="Rua, número, bairro">
-    <label>Observações</label>
-    <textarea id="cObs" placeholder="Preferências ou informações"></textarea>
-    <button class="primary" onclick="addCliente()">Salvar cliente</button>
-  </div>
-  <input id="buscaCliente" placeholder="🔎 Buscar cliente..." oninput="renderClientes()">
-  <div id="listaClientes"></div>
-</section>
-
-<section id="vendas" class="hidden">
-  <h2>Registrar venda</h2>
-  <div class="card">
-    <label>Cliente</label>
-    <select id="vCliente"></select>
-    <label>Produto</label>
-    <select id="vProduto" onchange="atualizarPreco()"></select>
-    <label>Quantidade</label>
-    <input id="vQuantidade" type="number" min="1" value="1" oninput="atualizarPreco()">
-    <label>Preço unitário (R$)</label>
-    <input id="vPreco" type="number" step="0.01">
-    <div class="item">
-      <small>Total do pedido</small>
-      <div class="price" id="vTotal">R$ 0,00</div>
-    </div>
-    <label>Forma de pagamento</label>
-    <select id="vPagamento">
-      <option>Dinheiro</option>
-      <option>Pix</option>
-      <option>Cartão</option>
-      <option>A prazo</option>
-    </select>
-    <button class="primary" onclick="addVenda()">Confirmar venda</button>
-  </div>
-  <div class="card">
-    <h3>Histórico de vendas</h3>
-    <div id="listaVendas"></div>
-  </div>
-</section>
-
-<section id="estoque" class="hidden">
-  <h2>Controle de estoque</h2>
-  <div class="card">
-    <h3>Entrada ou ajuste de estoque</h3>
-    <label>Produto</label>
-    <select id="eProduto"></select>
-    <label>Quantidade para adicionar</label>
-    <input id="eQuantidade" type="number" min="1" value="1">
-    <button class="primary" onclick="entradaEstoque()">Atualizar estoque</button>
-  </div>
-  <div id="listaEstoque"></div>
-</section>
-
-<footer>
-  IJ Produtos Alimentícios • Sistema de gestão<br>
-  Os dados desta versão ficam salvos neste navegador.
-</footer>
-</main>
-
+<main id="app"></main>
+<footer>IJ Produtos Alimentícios • Sistema de gestão comercial</footer>
 <script>
-const moeda = v => Number(v||0).toLocaleString('pt-BR',{
-  style:'currency',currency:'BRL'
-});
-
-function carregar(chave, padrao){
-  try{return JSON.parse(localStorage.getItem(chave)) ?? padrao}
-  catch(e){return padrao}
+const initialProducts=[
+{name:"Yakult tradicional",price:105,unit:"cartela (60 un.)",stock:0},
+{name:"Yakult morango",price:105,unit:"cartela (60 un.)",stock:0},
+{name:"Yakult pêssego",price:105,unit:"cartela (60 un.)",stock:0},
+{name:"Yakult light",price:135,unit:"cartela (60 un.)",stock:0},
+{name:"Yakult 40",price:126,unit:"cartela (60 un.)",stock:0},
+{name:"Sofyl - baunilha",price:2.70,unit:"unidade",stock:0},
+{name:"Sofyl - morango",price:2.70,unit:"unidade",stock:0},
+{name:"Sofyl - uva verde",price:2.70,unit:"unidade",stock:0},
+{name:"Yodel - abacaxi",price:3.70,unit:"unidade",stock:0},
+{name:"Yodel - morango",price:3.70,unit:"unidade",stock:0},
+{name:"Yodel - uva verde",price:3.70,unit:"unidade",stock:0},
+{name:"Suco de maçã",price:3.70,unit:"unidade",stock:0},
+{name:"Tonyu - maçã",price:3.70,unit:"unidade",stock:0},
+{name:"Tonyu - morango",price:3.70,unit:"unidade",stock:0},
+{name:"Tonyu - uva roxa",price:3.70,unit:"unidade",stock:0},
+{name:"Tonyu - laranja",price:3.70,unit:"unidade",stock:0},
+{name:"Taffman Ex",price:4.70,unit:"unidade",stock:0},
+{name:"Hiline",price:4.70,unit:"unidade",stock:0}
+];
+let products=JSON.parse(localStorage.getItem("ij_products")||"null")||initialProducts;
+let customers=JSON.parse(localStorage.getItem("ij_customers")||"[]");
+let sales=JSON.parse(localStorage.getItem("ij_sales")||"[]");
+let page="home";
+const save=()=>{localStorage.setItem("ij_products",JSON.stringify(products));localStorage.setItem("ij_customers",JSON.stringify(customers));localStorage.setItem("ij_sales",JSON.stringify(sales));};
+const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function go(p){page=p;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));render();}
+document.getElementById("nav").addEventListener("click",e=>{let b=e.target.closest("button[data-page]");if(b)go(b.dataset.page)});
+function render(){
+const app=document.getElementById("app");
+if(page==="home"){let total=sales.reduce((a,s)=>a+s.total,0);app.innerHTML=`<h2>Painel de controle</h2><div class="grid">
+<div class="card metric"><small>Vendas registradas</small><strong>${sales.length}</strong></div>
+<div class="card metric"><small>Faturamento total</small><strong>${money(total)}</strong></div>
+<div class="card metric"><small>Clientes cadastrados</small><strong>${customers.length}</strong></div>
+<div class="card metric"><small>Produtos cadastrados</small><strong>${products.length}</strong></div></div>
+<div class="card"><h3>Bem-vindo à IJ!</h3><p>Organize seus produtos, clientes e vendas em um só lugar.</p><button class="primary" onclick="go('sales')">＋ Registrar nova venda</button></div>
+<div class="card"><h3>Últimas vendas</h3>${sales.slice(-5).reverse().map(s=>`<p>${esc(s.date)} — ${esc(s.customer)} — <b>${money(s.total)}</b></p>`).join("")||'<div class="empty">Suas vendas aparecerão aqui.</div>'}</div>`}
+if(page==="products"){app.innerHTML=`<h2>Produtos</h2><div class="card"><h3>Cadastrar produto</h3><div class="formgrid"><div><label>Nome</label><input id="pname" placeholder="Nome do produto"></div><div><label>Preço (R$)</label><input id="pprice" type="number" min="0" step=".01"></div><div><label>Unidade / embalagem</label><input id="punit" value="unidade"></div><div><label>Estoque inicial</label><input id="pstock" type="number" min="0" value="0"></div></div><button class="primary" onclick="addProduct()">Salvar produto</button></div>
+${products.map((p,i)=>`<div class="card item"><div><h3>${esc(p.name)}</h3><div class="muted">Estoque: ${p.stock} • ${esc(p.unit)}</div><div class="price">${money(p.price)}</div></div><button onclick="editProduct(${i})">Editar</button><button class="danger" onclick="delProduct(${i})">Excluir</button></div>`).join("")}`}
+if(page==="customers"){app.innerHTML=`<h2>Clientes</h2><div class="card"><h3>Cadastrar cliente</h3><label>Nome</label><input id="cname" placeholder="Nome do cliente"><label>Telefone / WhatsApp</label><input id="cphone" placeholder="(11) 99999-9999"><label>Endereço / observação</label><input id="caddress" placeholder="Rua, bairro ou referência"><button class="primary" onclick="addCustomer()">Salvar cliente</button></div>
+${customers.map((c,i)=>`<div class="card item"><div><h3>${esc(c.name)}</h3><div class="muted">${esc(c.phone)} • ${esc(c.address)}</div></div><button class="danger" onclick="delCustomer(${i})">Excluir</button></div>`).join("")||'<div class="empty">Nenhum cliente cadastrado ainda.</div>'}`}
+if(page==="sales"){app.innerHTML=`<h2>Registrar venda</h2><div class="card"><label>Cliente</label><select id="scustomer"><option value="">Venda avulsa / não cadastrado</option>${customers.map(c=>`<option>${esc(c.name)}</option>`).join("")}</select><label>Produto</label><select id="sproduct">${products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.price)}</option>`).join("")}</select><label>Quantidade</label><input id="sqty" type="number" min="1" value="1"><label>Forma de pagamento</label><select id="spay"><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Fiado / pendente</option></select><button class="primary" onclick="addSale()">Registrar venda</button><p class="notice">Ao registrar, o valor entra no faturamento e a quantidade é descontada do estoque.</p></div>
+<h3>Histórico</h3>${sales.slice().reverse().map((s,i)=>`<div class="card"><b>${esc(s.customer)}</b><div class="muted">${esc(s.date)} • ${esc(s.product)} • ${s.qty} un. • ${esc(s.payment)}</div><div class="price">${money(s.total)}</div></div>`).join("")||'<div class="empty">Nenhuma venda registrada.</div>'}`}
+if(page==="stock"){app.innerHTML=`<h2>Estoque</h2><p class="notice">Atualize as quantidades ao receber mercadoria. O sistema começa com estoque zerado.</p>${products.map((p,i)=>`<div class="card item"><div><h3>${esc(p.name)}</h3><div class="muted">Quantidade atual: <b>${p.stock}</b></div></div><button onclick="stockChange(${i})">＋ / − Ajustar</button></div>`).join("")}`}
+if(page==="reports"){let total=sales.reduce((a,s)=>a+s.total,0);app.innerHTML=`<h2>Relatórios</h2><div class="grid"><div class="card metric"><small>Faturamento registrado</small><strong>${money(total)}</strong></div><div class="card metric"><small>Total de vendas</small><strong>${sales.length}</strong></div><div class="card metric"><small>Ticket médio</small><strong>${money(sales.length?total/sales.length:0)}</strong></div></div><div class="card"><h3>Exportar / backup</h3><p>Baixe uma cópia dos produtos, clientes e vendas em formato JSON para guardar seus dados.</p><button class="primary" onclick="backup()">Baixar backup</button></div><p class="notice">Este relatório calcula faturamento registrado. Para calcular lucro, será necessário cadastrar o custo de compra de cada produto.</p>`}
 }
-
-let produtos = carregar('ij_produtos',[
-  {id:1,nome:'Yakult tradicional',preco:105,estoque:0},
-  {id:2,nome:'Yakult morango',preco:105,estoque:0},
-  {id:3,nome:'Yakult pêssego',preco:105,estoque:0},
-  {id:4,nome:'Yakult light',preco:135,estoque:0},
-  {id:5,nome:'Sofyl',preco:4.5,estoque:0},
-  {id:6,nome:'Yodel',preco:3.7,estoque:0},
-  {id:7,nome:'Taffman',preco:6.7,estoque:0}
-]);
-let clientes=carregar('ij_clientes',[]);
-let vendas=carregar('ij_vendas',[]);
-
-function salvar(){
-  localStorage.setItem('ij_produtos',JSON.stringify(produtos));
-  localStorage.setItem('ij_clientes',JSON.stringify(clientes));
-  localStorage.setItem('ij_vendas',JSON.stringify(vendas));
-  atualizarPainel();
-  renderProdutos();
-  renderClientes();
-  renderVendas();
-  renderEstoque();
-  atualizarSelects();
-}
-
-function showTab(id,btn){
-  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
-  atualizarSelects();
-}
-
-function addProduto(){
-  const nome=document.getElementById('pNome').value.trim();
-  const preco=Number(document.getElementById('pPreco').value);
-  const estoque=Number(document.getElementById('pEstoque').value);
-  if(!nome||preco<=0){alert('Informe nome e preço válido.');return}
-  produtos.push({id:Date.now(),nome,preco,estoque:Math.max(0,estoque)});
-  document.getElementById('pNome').value='';
-  document.getElementById('pPreco').value='';
-  document.getElementById('pEstoque').value='';
-  salvar();
-  alert('Produto cadastrado!');
-}
-
-function removerProduto(id){
-  if(confirm('Deseja excluir este produto?')){
-    produtos=produtos.filter(p=>p.id!==id);
-    salvar();
-  }
-}
-
-function renderProdutos(){
-  const el=document.getElementById('listaProdutos');
-  el.innerHTML=produtos.map(p=>`
-    <div class="item">
-      <div class="item-title">${esc(p.nome)}</div>
-      <div class="item-info">Estoque: ${p.estoque}</div>
-      <div class="item-bottom">
-        <span class="price">${moeda(p.preco)}</span>
-        <button class="danger" onclick="removerProduto(${p.id})">Excluir</button>
-      </div>
-    </div>`).join('')||'<div class="empty">Nenhum produto cadastrado.</div>';
-}
-
-function addCliente(){
-  const nome=document.getElementById('cNome').value.trim();
-  const telefone=document.getElementById('cTelefone').value.trim();
-  const endereco=document.getElementById('cEndereco').value.trim();
-  const obs=document.getElementById('cObs').value.trim();
-  if(!nome){alert('Informe o nome do cliente.');return}
-  clientes.push({id:Date.now(),nome,telefone,endereco,obs});
-  ['cNome','cTelefone','cEndereco','cObs'].forEach(id=>document.getElementById(id).value='');
-  salvar();
-  alert('Cliente cadastrado!');
-}
-
-function renderClientes(){
-  const busca=(document.getElementById('buscaCliente')?.value||'').toLowerCase();
-  const el=document.getElementById('listaClientes');
-  el.innerHTML=clientes.filter(c=>c.nome.toLowerCase().includes(busca))
-  .map(c=>`
-    <div class="item">
-      <div class="item-title">${esc(c.nome)}</div>
-      <div class="item-info">📞 ${esc(c.telefone||'Não informado')}</div>
-      <div class="item-info">📍 ${esc(c.endereco||'Endereço não informado')}</div>
-      <div class="item-bottom">
-        <button class="secondary" onclick="whatsCliente('${encodeURIComponent(c.telefone)}','${encodeURIComponent(c.nome)}')">WhatsApp</button>
-        <button class="danger" onclick="removerCliente(${c.id})">Excluir</button>
-      </div>
-    </div>`).join('')||'<div class="empty">Nenhum cliente encontrado.</div>';
-}
-
-function removerCliente(id){
-  if(confirm('Excluir este cliente?')){
-    clientes=clientes.filter(c=>c.id!==id);
-    salvar();
-  }
-}
-
-function whatsCliente(tel,nome){
-  tel=decodeURIComponent(tel).replace(/\D/g,'');
-  nome=decodeURIComponent(nome);
-  if(tel.length<10){alert('Telefone do cliente não cadastrado corretamente.');return}
-  if(!tel.startsWith('55'))tel='55'+tel;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('Olá '+nome+'! Aqui é da IJ Produtos Alimentícios.'),'_blank');
-}
-
-function atualizarSelects(){
-  const cliente=document.getElementById('vCliente');
-  const produto=document.getElementById('vProduto');
-  const estoque=document.getElementById('eProduto');
-  if(cliente)cliente.innerHTML='<option value="">Cliente avulso</option>'+clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
-  const opts=produtos.map(p=>`<option value="${p.id}">${esc(p.nome)} — ${moeda(p.preco)}</option>`).join('');
-  if(produto)produto.innerHTML=opts;
-  if(estoque)estoque.innerHTML=opts;
-  atualizarPreco();
-}
-
-function atualizarPreco(){
-  const id=Number(document.getElementById('vProduto').value);
-  const p=produtos.find(p=>p.id===id);
-  if(p)document.getElementById('vPreco').value=p.preco;
-  const qtd=Math.max(0,Number(document.getElementById('vQuantidade').value));
-  document.getElementById('vTotal').textContent=moeda(qtd*Number(document.getElementById('vPreco').value));
-}
-
-function addVenda(){
-  const pid=Number(document.getElementById('vProduto').value);
-  const qtd=Number(document.getElementById('vQuantidade').value);
-  const preco=Number(document.getElementById('vPreco').value);
-  const p=produtos.find(p=>p.id===pid);
-  if(!p||qtd<=0||preco<=0){alert('Confira produto, quantidade e preço.');return}
-  if(p.estoque<qtd){
-    if(!confirm('Estoque menor que a quantidade vendida. Deseja registrar mesmo assim?'))return;
-  }
-  const cid=Number(document.getElementById('vCliente').value);
-  const c=clientes.find(c=>c.id===cid);
-  vendas.unshift({
-    id:Date.now(),data:new Date().toLocaleString('pt-BR'),
-    cliente:c?c.nome:'Cliente avulso',
-    produto:p.nome,quantidade:qtd,preco,total:qtd*preco,
-    pagamento:document.getElementById('vPagamento').value
-  });
-  p.estoque=Math.max(0,p.estoque-qtd);
-  salvar();
-  alert('Venda registrada com sucesso!');
-}
-
-function renderVendas(){
-  const el=document.getElementById('listaVendas');
-  el.innerHTML=vendas.map(v=>`
-    <div class="item">
-      <div class="item-title">${esc(v.produto)} × ${v.quantidade}</div>
-      <div class="item-info">${esc(v.data)} • ${esc(v.cliente)}</div>
-      <div class="item-info">Pagamento: ${esc(v.pagamento)}</div>
-      <div class="item-bottom"><span class="price">${moeda(v.total)}</span></div>
-    </div>`).join('')||'<div class="empty">Nenhuma venda registrada.</div>';
-  document.getElementById('ultimasVendas').innerHTML=vendas.slice(0,5).map(v=>`
-    <div class="item">
-      <b>${esc(v.cliente)}</b><br>
-      <span class="item-info">${esc(v.produto)} • ${v.quantidade} un.</span>
-      <div class="item-bottom"><span class="price">${moeda(v.total)}</span><span class="item-info">${esc(v.data)}</span></div>
-    </div>`).join('')||'<div class="empty">Suas vendas aparecerão aqui.</div>';
-}
-
-function entradaEstoque(){
-  const id=Number(document.getElementById('eProduto').value);
-  const qtd=Number(document.getElementById('eQuantidade').value);
-  const p=produtos.find(p=>p.id===id);
-  if(!p||qtd<=0){alert('Informe uma quantidade válida.');return}
-  p.estoque+=qtd;
-  salvar();
-  alert('Estoque atualizado!');
-}
-
-function renderEstoque(){
-  document.getElementById('listaEstoque').innerHTML=produtos.map(p=>`
-    <div class="item">
-      <div class="item-title">${esc(p.nome)}</div>
-      <div class="item-bottom">
-        <span class="item-info">Quantidade disponível</span>
-        <span class="price">${p.estoque}</span>
-      </div>
-    </div>`).join('');
-}
-
-function atualizarPainel(){
-  document.getElementById('totalVendas').textContent=vendas.length;
-  document.getElementById('faturamento').textContent=moeda(vendas.reduce((s,v)=>s+v.total,0));
-  document.getElementById('totalClientes').textContent=clientes.length;
-  document.getElementById('totalProdutos').textContent=produtos.length;
-}
-
-function esc(s){
-  return String(s??'').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
-salvar();
+function addProduct(){let name=document.getElementById("pname").value.trim(),price=Number(document.getElementById("pprice").value),unit=document.getElementById("punit").value.trim()||"unidade",stock=Number(document.getElementById("pstock").value)||0;if(!name||price<0){alert("Informe nome e preço válido.");return}products.push({name,price,unit,stock});save();render();}
+function editProduct(i){let p=products[i],n=prompt("Nome do produto:",p.name);if(n===null)return;let v=prompt("Preço (R$):",p.price);if(v===null)return;let st=prompt("Estoque:",p.stock);if(st===null)return;p.name=n.trim()||p.name;p.price=Number(v)||0;p.stock=Number(st)||0;save();render();}
+function delProduct(i){if(confirm("Excluir este produto?")){products.splice(i,1);save();render();}}
+function addCustomer(){let name=document.getElementById("cname").value.trim();if(!name){alert("Digite o nome do cliente.");return}customers.push({name,phone:document.getElementById("cphone").value.trim(),address:document.getElementById("caddress").value.trim()});save();render();}
+function delCustomer(i){if(confirm("Excluir cliente?")){customers.splice(i,1);save();render();}}
+function addSale(){let i=Number(document.getElementById("sproduct").value),p=products[i],qty=Number(document.getElementById("sqty").value),customer=document.getElementById("scustomer").value||"Cliente avulso";if(!p||qty<1){alert("Escolha um produto e quantidade válida.");return}if(p.stock<qty&&!confirm("Estoque menor que a quantidade. Registrar mesmo assim?"))return;p.stock-=qty;sales.push({customer,product:p.name,qty,total:p.price*qty,payment:document.getElementById("spay").value,date:new Date().toLocaleString("pt-BR")});save();alert("Venda registrada!");go("home");}
+function stockChange(i){let v=prompt("Quantidade atual de "+products[i].name+":",products[i].stock);if(v!==null){products[i].stock=Math.max(0,Number(v)||0);save();render();}}
+function backup(){let blob=new Blob([JSON.stringify({products,customers,sales},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-ij-produtos-alimenticios.json";a.click();URL.revokeObjectURL(a.href);}
+render();
 </script>
 </body>
 </html>
