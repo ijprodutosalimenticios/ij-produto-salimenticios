@@ -233,9 +233,9 @@ loadProducts()
 }
 
 function renderProducts(){
-pList.innerHTML=products.length?products.map(p=>`<div class="item"><div class="itemtop"><b>${esc(p.name)}</b><button class="danger" onclick="delProduct('${p.id}')">Excluir</button></div><p class="muted">Estoque: ${Number(p.stock||0)}</p><div class="price">${money(p.price)}</div></div>`).join(''):'<p class="muted">Nenhum produto cadastrado.</p>';
+pList.innerHTML=products.length?products.map(p=>`<div class="item"><div class="itemtop"><b>${esc(p.name)}</b><button class="danger" onclick="delProduct('${p.id}')">Excluir</button></div><p class="muted">Estoque: ${Number(p.stock||0)}</p><div class="price">${money(p.sale_price)}</div></div>`).join(''):'<p class="muted">Nenhum produto cadastrado.</p>';
 nProducts.textContent=products.length;
-saleProduct.innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join('');
+saleProduct.innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.sale_price)}</option>`).join('');
 stockList.innerHTML=products.map(p=>`<div class="item"><b>${esc(p.name)}</b><p class="muted">Estoque: ${Number(p.stock||0)}</p></div>`).join('')
 }
 
