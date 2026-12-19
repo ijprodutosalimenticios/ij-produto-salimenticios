@@ -97,24 +97,31 @@ const db=window.supabase.createClient(URL_SUPA,KEY_SUPA);
 let products=[];
 let customers=[];
 
-async function login(){
-  alert('O botão Entrar está funcionando!');
+async function login() {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
   const msg = document.getElementById('loginMsg');
 
-  msg.textContent = 'Verificando acesso...';
+  msg.style.display = 'block';
+  msg.textContent = 'Conectando ao Supabase...';
 
   try {
+    if (!window.supabase) {
+      msg.textContent = 'Erro: biblioteca Supabase não carregou.';
+      return;
+    }
+
     const { data, error } = await db.auth.signInWithPassword({
       email: email,
       password: password
     });
 
     if (error) {
-      msg.textContent = 'Erro de acesso: ' + error.message;
+      msg.textContent = 'Erro no login: ' + error.message;
       return;
     }
+
+    msg.textContent = 'Login realizado! Carregando sistema...';
 
     document.getElementById('login').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
@@ -123,10 +130,8 @@ async function login(){
     await loadCustomers();
     showPage('home');
 
-    msg.textContent = 'Acesso realizado!';
-
   } catch (error) {
-    msg.textContent = 'Falha no sistema: ' + error.message;
+    msg.textContent = 'Erro no sistema: ' + error.message;
   }
 }
 
