@@ -138,14 +138,23 @@ function money(value){
 }
 
 function renderProducts(){
- const term=(document.getElementById('search').value||'').toLowerCase();
- const list=products.filter(p=>(p.name||'').toLowerCase().includes(term));
- document.getElementById('products').innerHTML=list.map(p=>`
- <div class="product">
- <h3>${safe(p.name)}</h3>
- <div class="price">${money(p.sale_price)}</div>
- <p class="small">${safe(p.unit||'Unidade / cartela')}</p>
- </div>`).join('')||'<p>Nenhum produto encontrado.</p>';
+  const term=(document.getElementById('search').value||'').toLowerCase();
+
+  const list=products.filter(p=>
+    (p.name||'').toLowerCase().includes(term)
+  );
+
+  document.getElementById('products').innerHTML=
+  list.length ? list.map(p=>`
+    <div class="product">
+      <div class="product-icon">🛒</div>
+      <h3>${safe(p.name)}</h3>
+      <div class="price">R$ ${money(p.sale_price)}</div>
+      <p class="small">${safe(p.unit||'Unidade / cartela')}</p>
+      <span class="product-tag">Disponível no catálogo</span>
+    </div>
+  `).join('') : '<p>Nenhum produto encontrado.</p>';
+}
 }
 
 async function loadCustomers(){
