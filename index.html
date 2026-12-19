@@ -92,7 +92,8 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 <script>
 const URL_SUPA='https://esmzobocvdanpofvgdif.supabase.co';
 const KEY_SUPA='sb_publishable_2VIAIzMkazqdvCS-MaxkPA_WHsmeUxr';
-const db=window.supabase.createClient(URL_SUPA,KEY_SUPA);
+window.db = window.supabase.createClient(URL_SUPA, KEY_SUPA);
+var db = window.db;
 
 let products=[];
 let customers=[];
