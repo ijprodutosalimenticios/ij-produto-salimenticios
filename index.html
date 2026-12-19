@@ -98,20 +98,20 @@ let products=[];
 let customers=[];
 
 async function login(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-  const msg=document.getElementById('loginMsg');
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const msg = document.getElementById('loginMsg');
 
-  msg.textContent='Verificando acesso...';
+  msg.textContent = 'Verificando acesso...';
 
-  try{
-    const {data,error}=await db.auth.signInWithPassword({
-      email:email,
-      password:password
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: email,
+      password: password
     });
 
-    if(error){
-      msg.textContent='Erro de acesso: '+error.message;
+    if (error) {
+      msg.textContent = 'Erro de acesso: ' + error.message;
       return;
     }
 
@@ -122,9 +122,10 @@ async function login(){
     await loadCustomers();
     showPage('home');
 
-    msg.textContent='Acesso realizado!';
-  }catch(error){
-    msg.textContent='Falha no sistema: '+error.message;
+    msg.textContent = 'Acesso realizado!';
+
+  } catch (error) {
+    msg.textContent = 'Falha no sistema: ' + error.message;
   }
 }
 
