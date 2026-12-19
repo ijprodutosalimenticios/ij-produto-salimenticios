@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -5,295 +6,180 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IJ Produtos Alimentícios</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{--g:#087a43;--d:#075b35;--bg:#f4f7f5;--t:#1c2b22;--gray:#6b786f;--b:#dce7df}
+:root{--green:#087a43;--dark:#17452e;--bg:#f3f7f4;--white:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial;color:var(--t)}
-header{background:linear-gradient(120deg,var(--g),var(--d));color:white;padding:24px 18px}
-header h1{margin:0 0 8px}
-header p{margin:0}
-.wrap{max-width:950px;margin:auto;padding:16px}
-nav{display:flex;gap:8px;overflow:auto;margin:10px 0 20px}
-button{padding:12px 15px;border-radius:10px;border:1px solid var(--b);background:white;font-size:15px;cursor:pointer}
-nav button{white-space:nowrap;font-weight:bold}
-button.primary,nav button.active{background:var(--g);color:white;border-color:var(--g)}
-.panel,.item,.stat{background:white;border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:14px}
-h2{margin:4px 0 16px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat span{display:block;color:var(--gray);margin-bottom:8px}
-.stat strong,.price{font-size:22px;color:var(--g);font-weight:bold}
-label{display:block;font-weight:bold;margin:12px 0 6px}
-input,select{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:10px;font-size:16px;background:white}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.wide{width:100%;margin-top:14px}
-.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.muted{color:var(--gray)}
-.danger{color:#b42318;background:#fff2f1;border:0}
-.notice{background:#e9f7ef;padding:12px;border-radius:10px;margin:12px 0;word-break:break-word}
-.hidden{display:none!important}
-.small{font-size:13px}
-@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#26382d}
+header{background:linear-gradient(135deg,#087a43,#075b35);color:white;padding:22px 16px}
+header h1{margin:0;font-size:24px}
+header p{margin:7px 0 0;font-size:14px}
+main{max-width:1000px;margin:auto;padding:16px}
+.card{background:white;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #0000000c}
+h2{margin:0 0 15px;color:var(--dark);font-size:20px}
+input,select{width:100%;padding:13px;border:1px solid #d5e0d8;border-radius:9px;margin:6px 0 12px;font-size:16px}
+button{border:0;border-radius:9px;padding:13px 16px;background:var(--green);color:white;font-size:15px;font-weight:bold;cursor:pointer}
+button.secondary{background:#e5eee8;color:#17452e}
+nav{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px}
+nav button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.product{border:1px solid #e1e9e3;border-radius:12px;padding:15px}
+.product h3{margin:0 0 10px;font-size:17px}
+.price{font-size:22px;font-weight:bold;color:var(--green)}
+.small{font-size:13px;color:#68786d}
+.notice{padding:12px;border-radius:9px;background:#e8f4eb;margin:10px 0}
+.hidden{display:none}
+footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 </style>
 </head>
-
 <body>
+
 <header>
-<h1>🟢 IJ Produtos Alimentícios</h1>
-<p>Sistema de vendas • Clientes • Estoque</p>
+<h1>IJ Produtos Alimentícios</h1>
+<p>Sistema de vendas, catálogo e gestão</p>
 </header>
 
-<div class="wrap">
-
-<section id="auth" class="panel">
-<h2>Acessar sistema</h2>
-<p class="muted">Entre com seu usuário do Supabase Authentication.</p>
-<label>E-mail</label>
-<input id="email" type="email">
-<label>Senha</label>
-<input id="password" type="password">
-<button class="primary wide" onclick="login()">Entrar</button>
-<button class="wide" onclick="signup()">Criar usuário</button>
-<div id="authMsg" class="notice hidden"></div>
-<p class="small muted">Use somente a chave pública (publishable/anon). Nunca cole a chave secret ou service_role.</p>
+<main>
+<section id="login" class="card">
+<h2>Acesso ao sistema</h2>
+<p>Entre com seu usuário cadastrado no Supabase.</p>
+<input id="email" type="email" placeholder="Seu e-mail">
+<input id="password" type="password" placeholder="Sua senha">
+<button onclick="login()">Entrar</button>
+<div id="loginMsg" class="notice"></div>
 </section>
 
-<main id="app" class="hidden">
-<button onclick="logout()">Sair da conta</button>
-
+<section id="app" class="hidden">
 <nav>
-<button class="active" onclick="tab('home',this)">🏠 Início</button>
-<button onclick="tab('products',this)">📦 Produtos</button>
-<button onclick="tab('customers',this)">👥 Clientes</button>
-<button onclick="tab('sales',this)">🛒 Vendas</button>
-<button onclick="tab('stock',this)">📊 Estoque</button>
+<button onclick="showPage('home')">Painel</button>
+<button onclick="showPage('catalog')">Catálogo</button>
+<button onclick="showPage('customers')">Clientes</button>
+<button onclick="showPage('sales')">Vendas</button>
+<button class="secondary" onclick="logout()">Sair</button>
 </nav>
 
-<section id="home" class="page">
-<h2>Painel de controle</h2>
-<div class="stats">
-<div class="stat"><span>Vendas registradas</span><strong id="nOrders">0</strong></div>
-<div class="stat"><span>Faturamento total</span><strong id="revenue">R$ 0,00</strong></div>
-<div class="stat"><span>Clientes cadastrados</span><strong id="nCustomers">0</strong></div>
-<div class="stat"><span>Produtos cadastrados</span><strong id="nProducts">0</strong></div>
+<div id="home" class="page card">
+<h2>Painel IJ</h2>
+<p>Bem-vindo ao sistema de gestão da IJ Produtos Alimentícios.</p>
+<div class="notice">Catálogo conectado ao banco de dados Supabase.</div>
+<button onclick="loadProducts()">Atualizar catálogo</button>
 </div>
-<div class="panel">
-<h3>Bem-vindo à IJ!</h3>
-<p>Cadastre produtos e clientes e registre suas vendas.</p>
-<button class="primary wide" onclick="tab('sales')">＋ Registrar nova venda</button>
-</div>
-</section>
 
-<section id="products" class="page hidden">
-<div class="panel">
-<h2>Cadastrar produto</h2>
-<label>Nome</label>
-<input id="pName" placeholder="Yakult tradicional">
-<div class="grid">
-<div><label>Preço (R$)</label><input id="pPrice" type="number" step="0.01" min="0"></div>
-<div><label>Estoque</label><input id="pStock" type="number" min="0" value="0"></div>
+<div id="catalog" class="page card hidden">
+<h2>Catálogo de produtos</h2>
+<input id="search" placeholder="Pesquisar produto..." oninput="renderProducts()">
+<div id="products" class="grid"></div>
+<div id="productMsg" class="notice"></div>
 </div>
-<button class="primary wide" onclick="addProduct()">Salvar produto</button>
-<div id="pMsg" class="notice hidden"></div>
-</div>
-<div class="panel">
-<h2>Produtos cadastrados</h2>
-<div id="pList">Carregando…</div>
-</div>
-</section>
 
-<section id="customers" class="page hidden">
-<div class="panel">
-<h2>Cadastrar cliente</h2>
-<label>Nome</label><input id="cName">
-<label>Telefone / WhatsApp</label><input id="cPhone" type="tel">
-<label>Endereço</label><input id="cAddress">
-<button class="primary wide" onclick="addCustomer()">Salvar cliente</button>
-<div id="cMsg" class="notice hidden"></div>
-</div>
-<div class="panel">
+<div id="customers" class="page card hidden">
 <h2>Clientes</h2>
-<div id="cList">Carregando…</div>
+<p>Consulta dos clientes cadastrados no banco.</p>
+<button onclick="loadCustomers()">Atualizar clientes</button>
+<div id="customerList"></div>
+<div id="customerMsg" class="notice"></div>
+</div>
+
+<div id="sales" class="page card hidden">
+<h2>Vendas</h2>
+<p>Próxima etapa: formulário de vendas integrado às tabelas orders e order_items.</p>
+<div class="notice">Vamos configurar o registro de vendas após validar a conexão e os dados do catálogo.</div>
 </div>
 </section>
-
-<section id="sales" class="page hidden">
-<div class="panel">
-<h2>Registrar venda</h2>
-<label>Cliente</label>
-<select id="saleCustomer"><option value="">Venda sem cliente cadastrado</option></select>
-<label>Produto</label>
-<select id="saleProduct"></select>
-<div class="grid">
-<div><label>Quantidade</label><input id="saleQty" type="number" min="1" value="1"></div>
-<div><label>Pagamento</label>
-<select id="payment">
-<option>Dinheiro</option><option>Pix</option><option>Cartão</option><option>Fiado</option><option>Outro</option>
-</select>
-</div>
-</div>
-<button class="primary wide" onclick="sell()">Registrar venda</button>
-<div id="sMsg" class="notice hidden"></div>
-</div>
-<div class="panel">
-<h2>Vendas recentes</h2>
-<div id="sList">Nenhuma venda ainda.</div>
-</div>
-</section>
-
-<section id="stock" class="page hidden">
-<div class="panel">
-<h2>Estoque atual</h2>
-<div id="stockList"></div>
-</div>
-</section>
-
 </main>
-</div>
+
+<footer>IJ Produtos Alimentícios • Sistema de Gestão</footer>
 
 <script>
-// URL do projeto IJ. Cole abaixo sua chave PUBLICABLE/ANON do Supabase.configurado.
 const URL_SUPA='https://esmzobocvdanpofvgdif.supabase.co';
 const KEY_SUPA='sb_publishable_2VIAIzMkazqdvCS-MaxkPA_WHsmeUxr';
-
 const db=window.supabase.createClient(URL_SUPA,KEY_SUPA);
-let products=[],customers=[],orders=[];
 
-const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function notice(id,t,err=false){
-let e=document.getElementById(id);
-e.textContent=t;
-e.classList.remove('hidden');
-e.style.background=err?'#fff2f1':'#e9f7ef'
-}
-
-function tab(id,b){
-document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-if(b)b.classList.add('active')
-}
+let products=[];
+let customers=[];
 
 async function login(){
-let {data,error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
-if(error)return notice('authMsg',error.message,true);
-start(data.user)
-}
-
-async function signup(){
-let {data,error}=await db.auth.signUp({email:email.value.trim(),password:password.value});
-if(error)return notice('authMsg',error.message,true);
-notice('authMsg','Usuário criado. Se necessário, confirme o e-mail e depois entre.');
-if(data.session)start(data.user)
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const msg=document.getElementById('loginMsg');
+ msg.textContent='Verificando acesso...';
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent='Erro de acesso: '+error.message;return;}
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ await loadProducts();
+ await loadCustomers();
+ showPage('home');
 }
 
 async function logout(){
-await db.auth.signOut();
-app.classList.add('hidden');
-auth.classList.remove('hidden')
+ await db.auth.signOut();
+ document.getElementById('app').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
 }
 
-async function start(user){
-auth.classList.add('hidden');
-app.classList.remove('hidden');
-await refresh()
-}
-
-async function refresh(){
-await Promise.all([loadProducts(),loadCustomers(),loadOrders()]);
-dashboard()
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='catalog')renderProducts();
 }
 
 async function loadProducts(){
-let {data,error}=await db.from('products').select('*').order('name');
-if(error){notice('pMsg','Erro lendo produtos: '+error.message,true);return}
-products=data||[];
-renderProducts()
+ const msg=document.getElementById('productMsg');
+ msg.textContent='Carregando produtos...';
+ const {data,error}=await db.from('products').select('id,name,sale_price,unit').order('name');
+ if(error){msg.textContent='Erro ao carregar produtos: '+error.message;return;}
+ products=data||[];
+ renderProducts();
+ msg.textContent=products.length+' produtos carregados do Supabase.';
 }
 
-async function addProduct(){
-let name=pName.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value||0);
-if(!name||!Number.isFinite(price)||price<0)return notice('pMsg','Preencha nome e preço válidos.',true);
-let {error}=await db.from('products').insert({name,price,stock});
-if(error)return notice('pMsg','Falha ao salvar: '+error.message,true);
-pName.value='';
-pPrice.value='';
-pStock.value=0;
-notice('pMsg','Produto salvo no banco Supabase!');
-loadProducts()
-}
-
-async function delProduct(id){
-if(!confirm('Excluir este produto?'))return;
-let {error}=await db.from('products').delete().eq('id',id);
-if(error)return alert(error.message);
-loadProducts()
+function money(value){
+ return Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 }
 
 function renderProducts(){
-pList.innerHTML=products.length?products.map(p=>`<div class="item"><div class="itemtop"><b>${esc(p.name)}</b><button class="danger" onclick="delProduct('${p.id}')">Excluir</button></div><p class="muted">Estoque: ${Number(p.stock||0)}</p><div class="price">${money(p.sale_price)}</div></div>`).join(''):'<p class="muted">Nenhum produto cadastrado.</p>';
-nProducts.textContent=products.length;
-saleProduct.innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.sale_price)}</option>`).join('');
-stockList.innerHTML=products.map(p=>`<div class="item"><b>${esc(p.name)}</b><p class="muted">Estoque: ${Number(p.stock||0)}</p></div>`).join('')
+  const term=(document.getElementById('search').value||'').toLowerCase();
+
+  const list=products.filter(p=>
+    (p.name||'').toLowerCase().includes(term)
+  );
+
+  document.getElementById('products').innerHTML=
+  list.length ? list.map(p=>`
+    <div class="product">
+      <div class="product-icon">🛒</div>
+      <h3>${safe(p.name)}</h3>
+      <div class="price">R$ ${money(p.sale_price)}</div>
+      <p class="small">${safe(p.unit||'Unidade / cartela')}</p>
+      <span class="product-tag">Disponível no catálogo</span>
+    </div>
+  `).join('') : '<p>Nenhum produto encontrado.</p>';
+}
 }
 
 async function loadCustomers(){
-let {data,error}=await db.from('customers').select('*').order('name');
-if(error){notice('cMsg','Erro lendo clientes: '+error.message,true);return}
-customers=data||[];
-cList.innerHTML=customers.map(c=>`<div class="item"><b>${esc(c.name)}</b><p class="muted">${esc(c.phone||'')} ${esc(c.address||'')}</p></div>`).join('')||'<p>Nenhum cliente cadastrado.</p>';
-nCustomers.textContent=customers.length;
-saleCustomer.innerHTML='<option value="">Venda sem cliente cadastrado</option>'+customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')
+ const msg=document.getElementById('customerMsg');
+ msg.textContent='Carregando clientes...';
+ const {data,error}=await db.from('customers').select('id,name').order('name');
+ if(error){msg.textContent='Erro ao carregar clientes: '+error.message;return;}
+ customers=data||[];
+ document.getElementById('customerList').innerHTML=customers.map(c=>
+ `<div class="notice">${safe(c.name)}</div>`).join('')||'Nenhum cliente cadastrado.';
+ msg.textContent=customers.length+' clientes encontrados.';
 }
 
-async function addCustomer(){
-let name=cName.value.trim();
-if(!name)return notice('cMsg','Informe o nome.',true);
-let {error}=await db.from('customers').insert({name,phone:cPhone.value.trim(),address:cAddress.value.trim()});
-if(error)return notice('cMsg','Falha ao salvar: '+error.message,true);
-cName.value=cPhone.value=cAddress.value='';
-notice('cMsg','Cliente salvo no Supabase!');
-loadCustomers()
+function safe(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-async function loadOrders(){
-let {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(50);
-if(error){sList.textContent='Ainda não foi possível carregar vendas.';return}
-orders=data||[];
-sList.innerHTML=orders.map(o=>`<div class="item"><b>${money(o.total)}</b><p class="muted">${new Date(o.created_at).toLocaleString('pt-BR')} • ${esc(o.status||'registrada')}</p></div>`).join('')||'<p>Nenhuma venda registrada.</p>'
-}
-
-async function sell(){
-let p=products.find(x=>String(x.id)===String(saleProduct.value)),q=Number(saleQty.value);
-if(!p||q<1)return notice('sMsg','Escolha produto e quantidade válida.',true);
-let total=Number(p.sale_price)*q;
-let {data:o,error}=await db.from('orders').insert({customer_id:saleCustomer.value||null,total:total,status:'completed',payment_method:payment.value}).select().single();
-if(error)return notice('sMsg','Erro criando venda: '+error.message,true);
-let {error:ie}=await db.from('order_items').insert({
-  order_id:o.id,
-  product_id:p.id,
-  product_name:p.name,
-  unit:p.unit||'unidade',
-  quantity:q,
-  unit_price:p.sale_price,
-  unit_cost:p.cost||0,
-  
-  subtotal:total
+db.auth.getSession().then(async({data})=>{
+ if(data.session){
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ await loadProducts();
+ await loadCustomers();
+ }
 });
-if(ie)return notice('sMsg','Venda criada, mas item não foi salvo: '+ie.message,true);
-notice('sMsg','Venda salva no Supabase. Total: '+money(total));
-await loadOrders();
-dashboard()
-}
-
-function dashboard(){
-nOrders.textContent=orders.length;
-revenue.textContent=money(orders.reduce((s,o)=>s+Number(o.total||0),0))
-}
-
-db.auth.getSession().then(({data})=>{if(data.session)start(data.session.user)});
 </script>
 </body>
 </html>
