@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IJ Produtos Alimentícios</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#087a43;--dark:#17452e;--bg:#f3f7f4;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#26382d}
+header{background:linear-gradient(135deg,#087a43,#075b35);color:white;padding:22px 16px}
+header h1{margin:0;font-size:24px}
+header p{margin:7px 0 0;font-size:14px}
+main{max-width:1000px;margin:auto;padding:16px}
+.card{background:white;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #0000000c}
+h2{margin:0 0 15px;color:var(--dark);font-size:20px}
+input,select{width:100%;padding:13px;border:1px solid #d5e0d8;border-radius:9px;margin:6px 0 12px;font-size:16px}
+button{border:0;border-radius:9px;padding:13px 16px;background:var(--green);color:white;font-size:15px;font-weight:bold;cursor:pointer}
+button.secondary{background:#e5eee8;color:#17452e}
+nav{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px}
+nav button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.product{border:1px solid #e1e9e3;border-radius:12px;padding:15px}
+.product h3{margin:0 0 10px;font-size:17px}
+.price{font-size:22px;font-weight:bold;color:var(--green)}
+.small{font-size:13px;color:#68786d}
+.notice{padding:12px;border-radius:9px;background:#e8f4eb;margin:10px 0}
+.hidden{display:none}
+footer{text-align:center;color:#748078;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>IJ Produtos Alimentícios</h1>
+<p>Sistema de vendas, catálogo e gestão</p>
+</header>
+
+<main>
+<section id="login" class="card">
+<h2>Acesso ao sistema</h2>
+<p>Entre com seu usuário cadastrado no Supabase.</p>
+<input id="email" type="email" placeholder="Seu e-mail">
+<input id="password" type="password" placeholder="Sua senha">
+<button onclick="login()">Entrar</button>
+<div id="loginMsg" class="notice"></div>
+</section>
+
+<section id="app" class="hidden">
+<nav>
+<button onclick="showPage('home')">Painel</button>
+<button onclick="showPage('catalog')">Catálogo</button>
+<button onclick="showPage('customers')">Clientes</button>
+<button onclick="showPage('sales')">Vendas</button>
+<button class="secondary" onclick="logout()">Sair</button>
+</nav>
+
+<div id="home" class="page card">
+<h2>Painel IJ</h2>
+<p>Bem-vindo ao sistema de gestão da IJ Produtos Alimentícios.</p>
+<div class="notice">Catálogo conectado ao banco de dados Supabase.</div>
+<button onclick="loadProducts()">Atualizar catálogo</button>
+</div>
+
+<div id="catalog" class="page card hidden">
+<h2>Catálogo de produtos</h2>
+<input id="search" placeholder="Pesquisar produto..." oninput="renderProducts()">
+<div id="products" class="grid"></div>
+<div id="productMsg" class="notice"></div>
+</div>
+
+<div id="customers" class="page card hidden">
+<h2>Clientes</h2>
+<p>Consulta dos clientes cadastrados no banco.</p>
+<button onclick="loadCustomers()">Atualizar clientes</button>
+<div id="customerList"></div>
+<div id="customerMsg" class="notice"></div>
+</div>
+
+<div id="sales" class="page card hidden">
+<h2>Vendas</h2>
+<p>Próxima etapa: formulário de vendas integrado às tabelas orders e order_items.</p>
+<div class="notice">Vamos configurar o registro de vendas após validar a conexão e os dados do catálogo.</div>
+</div>
+</section>
+</main>
+
+<footer>IJ Produtos Alimentícios • Sistema de Gestão</footer>
+
+<script>
+const URL_SUPA='https://esmzobocvdanpofvgdif.supabase.co';
+const KEY_SUPA='sb_publishable_2VIAIzMkazqdvCS-MaxkPA_WHsmeUxr';
+const db=window.supabase.createClient(URL_SUPA,KEY_SUPA);
+
+let products=[];
+let customers=[];
+
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const msg=document.getElementById('loginMsg');
+ msg.textContent='Verificando acesso...';
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent='Erro de acesso: '+error.message;return;}
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ await loadProducts();
+ await loadCustomers();
+ showPage('home');
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById('app').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+}
+
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='catalog')renderProducts();
+}
+
+async function loadProducts(){
+ const msg=document.getElementById('productMsg');
+ msg.textContent='Carregando produtos...';
+ const {data,error}=await db.from('products').select('id,name,sale_price,unit').order('name');
+ if(error){msg.textContent='Erro ao carregar produtos: '+error.message;return;}
+ products=data||[];
+ renderProducts();
+ msg.textContent=products.length+' produtos carregados do Supabase.';
+}
+
+function money(value){
+ return Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+
+function renderProducts(){
+ const term=(document.getElementById('search').value||'').toLowerCase();
+ const list=products.filter(p=>(p.name||'').toLowerCase().includes(term));
+ document.getElementById('products').innerHTML=list.map(p=>`
+ <div class="product">
+ <h3>${safe(p.name)}</h3>
+ <div class="price">${money(p.sale_price)}</div>
+ <p class="small">${safe(p.unit||'Unidade / cartela')}</p>
+ </div>`).join('')||'<p>Nenhum produto encontrado.</p>';
+}
+
+async function loadCustomers(){
+ const msg=document.getElementById('customerMsg');
+ msg.textContent='Carregando clientes...';
+ const {data,error}=await db.from('customers').select('id,name').order('name');
+ if(error){msg.textContent='Erro ao carregar clientes: '+error.message;return;}
+ customers=data||[];
+ document.getElementById('customerList').innerHTML=customers.map(c=>
+ `<div class="notice">${safe(c.name)}</div>`).join('')||'Nenhum cliente cadastrado.';
+ msg.textContent=customers.length+' clientes encontrados.';
+}
+
+function safe(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+db.auth.getSession().then(async({data})=>{
+ if(data.session){
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ await loadProducts();
+ await loadCustomers();
+ }
+});
+</script>
+</body>
+</html>
