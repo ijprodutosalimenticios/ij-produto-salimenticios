@@ -125,7 +125,9 @@ async function login() {
     }
 
     msg.textContent = 'Login realizado! Carregando sistema...';
-
+console.log('db local:', db);
+console.log('window.db:', window.db);
+console.log('supabase global:', window.supabase);
     document.getElementById('login').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
 
