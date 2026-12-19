@@ -279,7 +279,7 @@ let {error:ie}=await db.from('order_items').insert({
   quantity:q,
   unit_price:p.sale_price,
   unit_cost:p.cost||0,
-  line_total:total,
+  
   subtotal:total
 });
 if(ie)return notice('sMsg','Venda criada, mas item não foi salvo: '+ie.message,true);
