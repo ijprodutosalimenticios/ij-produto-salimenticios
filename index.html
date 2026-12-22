@@ -90,13 +90,9 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 <footer>IJ Produtos Alimentícios • Sistema de Gestão</footer>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  const aviso = document.createElement('div');
-  aviso.id = 'diagnostico';
-  aviso.style.cssText = 'background:#fff3cd;color:#222;padding:15px;margin:10px;border-radius:8px;font-size:16px;';
-  aviso.textContent = 'DIAGNÓSTICO: JavaScript carregado!';
-  document.body.prepend(aviso);
-});
+document.body.insertAdjacentHTML('afterbegin',
+'<div style="background:yellow;color:black;padding:15px;font-size:18px">JAVASCRIPT FUNCIONANDO</div>');
+
 const URL_SUPA='https://esmzobocvdanpofvgdif.supabase.co';
 const KEY_SUPA='sb_publishable_2VIAIzMkazqdvCS-MaxkPA_WHsmeUxr';
 const supabaseClient = supabase.createClient(URL_SUPA, KEY_SUPA);
