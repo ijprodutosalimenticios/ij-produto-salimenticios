@@ -131,7 +131,7 @@ console.log('window.db:', window.db);
 console.log('supabase global:', window.supabase);
     document.getElementById('login').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
-
+alert('LOGIN OK! Vou carregar os produtos.');
     await loadProducts();
     await loadCustomers();
     showPage('home');
