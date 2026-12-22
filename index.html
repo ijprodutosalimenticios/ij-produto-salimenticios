@@ -111,9 +111,9 @@ async function login() {
   msg.textContent = 'Conectando ao Supabase...';
 
   try {
-    if (!window.supabase) {
-      msg.textContent = 'Erro: biblioteca Supabase não carregou.';
-      return;
+    if (!window.db) {
+    msg.textContent = 'Erro: cliente Supabase não inicializado';
+    return;
     }
 
     const { data, error } = await db.auth.signInWithPassword({
