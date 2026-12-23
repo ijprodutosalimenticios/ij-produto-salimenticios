@@ -79,11 +79,32 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 <div id="customerMsg" class="notice"></div>
 </div>
 
+
 <div id="sales" class="page card hidden">
-<h2>Vendas</h2>
-<p>Próxima etapa: formulário de vendas integrado às tabelas orders e order_items.</p>
-<div class="notice">Vamos configurar o registro de vendas após validar a conexão e os dados do catálogo.</div>
+  <h2>Registrar venda</h2>
+
+  <label>Cliente</label>
+  <select id="saleCustomer">
+    <option value="">Selecione o cliente</option>
+  </select>
+
+  <label>Produto</label>
+  <select id="saleProduct">
+    <option value="">Selecione o produto</option>
+  </select>
+
+  <label>Quantidade</label>
+  <input id="saleQuantity" type="number" min="1" value="1">
+
+  <div class="notice">
+    Total da venda: <strong id="saleTotal">R$ 0,00</strong>
+  </div>
+
+  <button onclick="saveSale()">Salvar venda</button>
+
+  <div id="saleMsg" class="notice"></div>
 </div>
+
 </section>
 </main>
 
