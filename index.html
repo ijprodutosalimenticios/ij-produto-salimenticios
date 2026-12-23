@@ -183,7 +183,7 @@ function renderProducts(){
     <div class="product">
       <div class="product-icon">🛒</div>
       <h3>${safe(p.name)}</h3>
-      <div class="price">R$ ${money(p.sale_price)}</div>
+      <div class="price">${money(p.sale_price)}</div>
       <p class="small">${safe(p.unit||'Unidade / cartela')}</p>
       <span class="product-tag">Disponível no catálogo</span>
     </div>
