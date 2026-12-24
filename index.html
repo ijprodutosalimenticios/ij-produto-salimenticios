@@ -62,6 +62,12 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 <p>Bem-vindo ao sistema de gestão da IJ Produtos Alimentícios.</p>
 <div class="notice">Catálogo conectado ao banco de dados Supabase.</div>
 <button onclick="loadProducts()">Atualizar catálogo</button>
+<div class="notice">
+  <h3>Resumo de vendas</h3>
+  <p>Vendido hoje: <strong id="totalHoje">R$ 0,00</strong></p>
+  <p>Vendido no mês: <strong id="totalMes">R$ 0,00</strong></p>
+  <button onclick="loadDashboard()">Atualizar painel</button>
+</div>
 </div>
 
 <div id="catalog" class="page card hidden">
