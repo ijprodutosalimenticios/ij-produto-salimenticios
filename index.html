@@ -388,63 +388,111 @@ async function loadSales(){
   }).join('');
 }
 
-async function loadDashboard(){
+async function loadDashboard() {
+  const hojeMsg = document.getElementById('totalToday');
+  const mesMsg = document.getElementById('totalMonth');
+  const qtdMsg = document.getElementById('salesCount');
+  const ticketMsg = document.getElementById('averageTicket');
+  const chart = document.getElementById('salesChart');
+
   const { data, error } = await db
     .from('orders')
-    .select('total,created_at');
+    .select('total, created_at');
 
-  if(error){
-    alert('Erro ao atualizar painel: ' + error.message);
+  if (error) {
+    chart.textContent = 'Erro ao carregar gráfico: ' + error.message;
     return;
   }
 
-  const now = new Date();
+  const agora = new Date();
+  const diaAtual = agora.toDateString();
+  const mesAtual = agora.getMonth();
+  const anoAtual = agora.getFullYear();
 
-  const startToday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
+  let totalHoje = 0;
+  let totalMes = 0;
+  let qtdVendas = 0;
+  const vendasPorDia = {};
 
-  const startMonth = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    1
-  );
+  data.forEach(venda => {
+    const dataVenda = new Date(venda.created_at);
+    const valor = Number(venda.total);
 
-  let totalToday = 0;
-  let totalMonth = 0;
-  let salesCount = 0;
-
-  data.forEach(order => {
-    const date = new Date(order.created_at);
-    const value = Number(order.total) || 0;
-
-    if(date >= startToday && date <= now){
-      totalToday += value;
+    if (dataVenda.toDateString() === diaAtual) {
+      totalHoje += valor;
     }
 
-    if(date >= startMonth && date <= now){
-      totalMonth += value;
-      salesCount++;
+    if (
+      dataVenda.getMonth() === mesAtual &&
+      dataVenda.getFullYear() === anoAtual
+    ) {
+      totalMes += valor;
+      qtdVendas++;
+
+      const dia = dataVenda.getDate();
+      vendasPorDia[dia] = (vendasPorDia[dia] || 0) + valor;
     }
   });
 
-  const averageTicket = salesCount > 0
-    ? totalMonth / salesCount
+  const ticketMedio = qtdVendas > 0
+    ? totalMes / qtdVendas
     : 0;
 
-  document.getElementById('totalToday').textContent =
-    money(totalToday);
+  hojeMsg.textContent = totalHoje.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
 
-  document.getElementById('totalMonth').textContent =
-    money(totalMonth);
+  mesMsg.textContent = totalMes.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
 
-  document.getElementById('salesCount').textContent =
-    salesCount;
+  qtdMsg.textContent = qtdVendas;
 
-  document.getElementById('averageTicket').textContent =
-    money(averageTicket);
+  ticketMsg.textContent = ticketMedio.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+
+  const dias = Object.keys(vendasPorDia)
+    .sort((a, b) => Number(a) - Number(b));
+
+  if (dias.length === 0) {
+    chart.innerHTML = 'Nenhuma venda registrada neste mês.';
+    return;
+  }
+
+  const maiorVenda = Math.max(...dias.map(dia => vendasPorDia[dia]));
+
+  chart.innerHTML = dias.map(dia => {
+    const valor = vendasPorDia[dia];
+    const largura = maiorVenda > 0
+      ? (valor / maiorVenda) * 100
+      : 0;
+
+    return `
+      <div style="margin-bottom:15px;">
+        <strong>Dia ${dia}</strong>
+        <div style="background:#dceee3;border-radius:8px;overflow:hidden;">
+          <div style="
+            width:${largura}%;
+            background:#087443;
+            color:white;
+            padding:8px 5px;
+            box-sizing:border-box;
+            min-width:65px;
+            border-radius:8px;
+          ">
+            ${valor.toLocaleString('pt-BR', {
+              style:'currency',
+              currency:'BRL'
+            })}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 </script>
