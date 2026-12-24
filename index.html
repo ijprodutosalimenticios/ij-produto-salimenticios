@@ -396,13 +396,16 @@ async function loadDashboard() {
   const qtdMsg = document.getElementById('salesCount');
   const ticketMsg = document.getElementById('averageTicket');
   const chart = document.getElementById('salesChart');
+  const monthlyChart = document.getElementById('monthlyChart');
 
   const { data, error } = await db
     .from('orders')
-    .select('total, created_at');
+    .select('total, created_at')
+    .order('created_at', { ascending: true });
 
   if (error) {
-    chart.textContent = 'Erro ao carregar gráfico: ' + error.message;
+    chart.textContent = 'Erro ao carregar vendas: ' + error.message;
+    monthlyChart.textContent = 'Erro ao carregar histórico.';
     return;
   }
 
@@ -414,7 +417,9 @@ async function loadDashboard() {
   let totalHoje = 0;
   let totalMes = 0;
   let qtdVendas = 0;
+
   const vendasPorDia = {};
+  const vendasPorMes = {};
 
   data.forEach(venda => {
     const dataVenda = new Date(venda.created_at);
@@ -434,6 +439,13 @@ async function loadDashboard() {
       const dia = dataVenda.getDate();
       vendasPorDia[dia] = (vendasPorDia[dia] || 0) + valor;
     }
+
+    const chaveMes =
+      dataVenda.getFullYear() + '-' +
+      String(dataVenda.getMonth() + 1).padStart(2, '0');
+
+    vendasPorMes[chaveMes] =
+      (vendasPorMes[chaveMes] || 0) + valor;
   });
 
   const ticketMedio = qtdVendas > 0
@@ -462,20 +474,73 @@ async function loadDashboard() {
 
   if (dias.length === 0) {
     chart.innerHTML = 'Nenhuma venda registrada neste mês.';
+  } else {
+    const maiorVenda = Math.max(
+      ...dias.map(dia => vendasPorDia[dia])
+    );
+
+    chart.innerHTML = dias.map(dia => {
+      const valor = vendasPorDia[dia];
+      const largura = maiorVenda > 0
+        ? (valor / maiorVenda) * 100
+        : 0;
+
+      return `
+        <div style="margin-bottom:15px;">
+          <strong>Dia ${dia}</strong>
+          <div style="background:#dceee3;border-radius:8px;overflow:hidden;">
+            <div style="
+              width:${largura}%;
+              background:#087443;
+              color:white;
+              padding:8px 5px;
+              box-sizing:border-box;
+              min-width:65px;
+              border-radius:8px;
+            ">
+              ${valor.toLocaleString('pt-BR', {
+                style:'currency',
+                currency:'BRL'
+              })}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const meses = Object.keys(vendasPorMes).sort();
+
+  if (meses.length === 0) {
+    monthlyChart.innerHTML = 'Nenhuma venda registrada.';
     return;
   }
 
-  const maiorVenda = Math.max(...dias.map(dia => vendasPorDia[dia]));
+  const ultimosMeses = meses.slice(-6);
 
-  chart.innerHTML = dias.map(dia => {
-    const valor = vendasPorDia[dia];
-    const largura = maiorVenda > 0
-      ? (valor / maiorVenda) * 100
+  const maiorMes = Math.max(
+    ...ultimosMeses.map(mes => vendasPorMes[mes])
+  );
+
+  monthlyChart.innerHTML = ultimosMeses.map(mes => {
+    const valor = vendasPorMes[mes];
+    const largura = maiorMes > 0
+      ? (valor / maiorMes) * 100
       : 0;
+
+    const partes = mes.split('-');
+    const nomeMes = new Date(
+      Number(partes[0]),
+      Number(partes[1]) - 1,
+      1
+    ).toLocaleDateString('pt-BR', {
+      month: 'long',
+      year: 'numeric'
+    });
 
     return `
       <div style="margin-bottom:15px;">
-        <strong>Dia ${dia}</strong>
+        <strong>${nomeMes}</strong>
         <div style="background:#dceee3;border-radius:8px;overflow:hidden;">
           <div style="
             width:${largura}%;
@@ -495,7 +560,7 @@ async function loadDashboard() {
       </div>
     `;
   }).join('');
-}
+              }
 
 </script>
 </body>
