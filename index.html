@@ -340,6 +340,34 @@ db.auth.getSession().then(async({data})=>{
 
 document.getElementById('saleProduct').addEventListener('change', calculateSaleTotal);
 document.getElementById('saleQuantity').addEventListener('input', calculateSaleTotal);
+async function loadSales(){
+  const box = document.getElementById('salesList');
+  box.textContent = 'Carregando vendas...';
+
+  const {data,error} = await db
+    .from('orders')
+    .select('id,customer_id,total,created_at')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.textContent = 'Erro ao carregar vendas: '+error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.textContent = 'Nenhuma venda registrada.';
+    return;
+  }
+
+  box.innerHTML = data.map(o => {
+    const customer = customers.find(c => String(c.id)===String(o.customer_id));
+    return `<div class="notice">
+      <strong>${safe(customer ? customer.name : 'Cliente')}</strong><br>
+      Data: ${o.created_at ? new Date(o.created_at).toLocaleDateString('pt-BR') : '-'}<br>
+      Total: <strong>${money(o.total)}</strong>
+    </div>`;
+  }).join('');
+}
 </script>
 </body>
 </html>
