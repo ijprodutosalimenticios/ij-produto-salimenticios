@@ -179,13 +179,32 @@ function showPage(id){
 }
 
 async function loadProducts(){
- const msg=document.getElementById('productMsg');
- msg.textContent='Carregando produtos...';
- const {data,error}=await db.from('products').select('id,name,sale_price,unit').order('name');
- if(error){msg.textContent='Erro ao carregar produtos: '+error.message;return;}
- products=data||[];
- renderProducts();
- msg.textContent=products.length+' produtos carregados do Supabase.';
+  const msg = document.getElementById('productMsg');
+  msg.textContent = 'Carregando produtos...';
+
+  const {data, error} = await db
+    .from('products')
+    .select('id,name,sale_price,unit')
+    .order('name');
+
+  if(error){
+    msg.textContent = 'Erro ao carregar produtos: ' + error.message;
+    return;
+  }
+
+  products = data || [];
+
+  renderProducts();
+
+  const select = document.getElementById('saleProduct');
+  select.innerHTML = '<option value="">Selecione o produto</option>';
+
+  products.forEach(p => {
+    select.innerHTML +=
+      `<option value="${p.id}">${safe(p.name)} - ${money(p.sale_price)}</option>`;
+  });
+
+  msg.textContent = products.length + ' produtos carregados.';
 }
 
 function money(value){
