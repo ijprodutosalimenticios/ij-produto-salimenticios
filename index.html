@@ -235,6 +235,58 @@ db.auth.getSession().then(async({data})=>{
  await loadCustomers();
  }
 });
+  async function saveSale() {
+  const msg = document.getElementById('saleMsg');
+  const customerId = document.getElementById('saleCustomer').value;
+  const productId = document.getElementById('saleProduct').value;
+  const quantity = Number(document.getElementById('saleQuantity').value);
+
+  if (!customerId || !productId || quantity <= 0) {
+    msg.textContent = 'Selecione cliente, produto e quantidade válida.';
+    return;
+  }
+
+  const product = products.find(p => String(p.id) === String(productId));
+
+  if (!product) {
+    msg.textContent = 'Produto não encontrado.';
+    return;
+  }
+
+  const unitPrice = Number(product.sale_price);
+  const total = unitPrice * quantity;
+
+  msg.textContent = 'Salvando venda...';
+
+  try {
+    const { data: order, error: orderError } = await db
+      .from('orders')
+      .insert({
+        customer_id: customerId,
+        total: total
+      })
+      .select()
+      .single();
+
+    if (orderError) throw orderError;
+
+    const { error: itemError } = await db
+      .from('order_items')
+      .insert({
+        order_id: order.id,
+        product_id: productId,
+        quantity: quantity,
+        unit_price: unitPrice
+      });
+
+    if (itemError) throw itemError;
+
+    msg.textContent = 'Venda registrada com sucesso! Total: ' + money(total);
+
+  } catch (error) {
+    msg.textContent = 'Erro ao salvar venda: ' + error.message;
+  }
+  }
 </script>
 </body>
 </html>
