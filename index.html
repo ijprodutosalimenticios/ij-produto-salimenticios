@@ -213,14 +213,36 @@ function renderProducts(){
 
 
 async function loadCustomers(){
- const msg=document.getElementById('customerMsg');
- msg.textContent='Carregando clientes...';
- const {data,error}=await db.from('customers').select('id,name').order('name');
- if(error){msg.textContent='Erro ao carregar clientes: '+error.message;return;}
- customers=data||[];
- document.getElementById('customerList').innerHTML=customers.map(c=>
- `<div class="notice">${safe(c.name)}</div>`).join('')||'Nenhum cliente cadastrado.';
- msg.textContent=customers.length+' clientes encontrados.';
+  const msg = document.getElementById('customerMsg');
+  msg.textContent = 'Carregando clientes...';
+
+  const { data, error } = await db
+    .from('customers')
+    .select('id,name')
+    .order('name');
+
+  if(error){
+    msg.textContent = 'Erro ao carregar clientes: ' + error.message;
+    return;
+  }
+
+  customers = data || [];
+
+  document.getElementById('customerList').innerHTML =
+    customers.map(c =>
+      `<div class="notice">${safe(c.name)}</div>`
+    ).join('') || 'Nenhum cliente cadastrado.';
+
+  const select = document.getElementById('saleCustomer');
+
+  select.innerHTML = '<option value="">Selecione o cliente</option>';
+
+  customers.forEach(c => {
+    select.innerHTML +=
+      `<option value="${c.id}">${safe(c.name)}</option>`;
+  });
+
+  msg.textContent = customers.length + ' clientes encontrados.';
 }
 
 function safe(value){
