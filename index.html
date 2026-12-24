@@ -328,6 +328,17 @@ db.auth.getSession().then(async({data})=>{
     msg.textContent = 'Erro ao salvar venda: ' + error.message;
   }
   }
+  function calculateSaleTotal(){
+  const productId = document.getElementById('saleProduct').value;
+  const quantity = Number(document.getElementById('saleQuantity').value) || 0;
+  const product = products.find(p => String(p.id) === String(productId));
+  const total = product ? Number(product.sale_price) * quantity : 0;
+
+  document.getElementById('saleTotal').textContent = money(total);
+}
+
+document.getElementById('saleProduct').addEventListener('change', calculateSaleTotal);
+document.getElementById('saleQuantity').addEventListener('input', calculateSaleTotal);
 </script>
 </body>
 </html>
