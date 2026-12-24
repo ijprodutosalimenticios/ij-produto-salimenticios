@@ -377,6 +377,57 @@ async function loadSales(){
     </div>`;
   }).join('');
 }
+async function loadDashboard() {
+  const msg = document.getElementById('totalHoje');
+  const mesMsg = document.getElementById('totalMes');
+
+  msg.textContent = 'Calculando...';
+  mesMsg.textContent = 'Calculando...';
+
+  const { data, error } = await db
+    .from('orders')
+    .select('total, created_at');
+
+  if (error) {
+    msg.textContent = 'Erro ao carregar';
+    mesMsg.textContent = 'Erro ao carregar';
+    return;
+  }
+
+  const agora = new Date();
+  const hoje = agora.toDateString();
+  const mes = agora.getMonth();
+  const ano = agora.getFullYear();
+
+  let totalHoje = 0;
+  let totalMes = 0;
+
+  data.forEach(venda => {
+    const dataVenda = new Date(venda.created_at);
+    const valor = Number(venda.total);
+
+    if (dataVenda.toDateString() === hoje) {
+      totalHoje += valor;
+    }
+
+    if (
+      dataVenda.getMonth() === mes &&
+      dataVenda.getFullYear() === ano
+    ) {
+      totalMes += valor;
+    }
+  });
+
+  msg.textContent = totalHoje.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+
+  mesMsg.textContent = totalMes.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
 </script>
 </body>
 </html>
