@@ -97,7 +97,24 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 <div id="customerList"></div>
 <div id="customerMsg" class="notice"></div>
 </div>
+<div id="stock" class="page card hidden">
+  <h2>Controle de Estoque</h2>
 
+  <label>Produto</label>
+  <select id="stockProduct">
+    <option value="">Selecione o produto</option>
+  </select>
+
+  <label>Quantidade de entrada</label>
+  <input id="stockQuantity" type="number" min="1" value="1">
+
+  <button onclick="addStock()">Registrar entrada</button>
+
+  <div id="stockMsg" class="notice"></div>
+
+  <h3>Estoque disponível</h3>
+  <div id="stockList"></div>
+</div>
 
 <div id="sales" class="page card hidden">
   <h2>Registrar venda</h2>
