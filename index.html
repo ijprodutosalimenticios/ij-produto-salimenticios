@@ -121,6 +121,13 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 </button>
 
 <div id="movementHistory"></div>
+<h3>Relatório de estoque</h3>
+
+<button onclick="loadStockReport()">
+  Gerar relatório
+</button>
+
+<div id="stockReport"></div>
 </div>
 
 <div id="sales" class="page card hidden">
@@ -839,6 +846,64 @@ if (movementError) {
     `;
   }).join('');
   }
+async function loadStockReport() {
+  const box = document.getElementById('stockReport');
+
+  box.textContent = 'Gerando relatório...';
+
+  try {
+    const { data: produtos, error: erroProdutos } = await db
+      .from('products')
+      .select('id, name, stock_quantity, min_stock')
+      .order('name');
+
+    if (erroProdutos) throw erroProdutos;
+
+    const { data: movimentos, error: erroMovimentos } = await db
+      .from('inventory_movements')
+      .select('product_id, quantity, movement_type');
+
+    if (erroMovimentos) throw erroMovimentos;
+
+    box.innerHTML = produtos.map(produto => {
+      const estoque = Number(produto.stock_quantity || 0);
+      const minimo = Number(produto.min_stock || 0);
+
+      const registros = movimentos.filter(m =>
+        String(m.product_id) === String(produto.id)
+      );
+
+      const entradas = registros
+        .filter(m => m.movement_type === 'entry')
+        .reduce((soma, m) => soma + Number(m.quantity || 0), 0);
+
+      const saidas = registros
+        .filter(m => m.movement_type === 'sale' || m.movement_type === 'exit')
+        .reduce((soma, m) => soma + Number(m.quantity || 0), 0);
+
+      const baixo = estoque <= minimo;
+
+      const reposicao = baixo
+        ? Math.max((minimo * 2) - estoque, 1)
+        : 0;
+
+      return `
+        <div class="notice">
+          <h3>${safe(produto.name)}</h3>
+          <p>Estoque atual: <strong>${estoque}</strong></p>
+          <p>Estoque mínimo: ${minimo}</p>
+          <p>Total de entradas registradas: ${entradas}</p>
+          <p>Total de saídas registradas: ${saidas}</p>
+          <p>${baixo ? '⚠️ Estoque baixo' : '✅ Estoque disponível'}</p>
+          ${baixo ? `<p>Sugestão de reposição: ${reposicao} unidades</p>` : ''}
+        </div>
+      `;
+    }).join('');
+
+  } catch (error) {
+    box.textContent = 'Erro ao gerar relatório: ' + error.message;
+  }
+}
 </script>
 </body>
 </html>
