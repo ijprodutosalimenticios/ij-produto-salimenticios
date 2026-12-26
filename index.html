@@ -150,7 +150,7 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 <footer>IJ Produtos Alimentícios • Sistema de Gestão</footer>
 
 <script>
-document.body.insertAdjacentHTML('afterbegin',
+
 
 
 const URL_SUPA='https://esmzobocvdanpofvgdif.supabase.co';
@@ -759,7 +759,7 @@ const { error: movementError } = await db
     .from('inventory_movements')
     .insert({
         product_id: id,
-        movement_type: 'entrada',
+        movement_type: 'entry',
         quantity: quantidade,
         note: 'Reposição de estoque'
     });
