@@ -458,12 +458,13 @@ async function saveSale() {
         quantity: quantity,
         note: 'Saída por venda'
       });
-    msg.textContent =
-      'Venda registrada com sucesso! Total: ' +
-      total.toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      });
+    msg.textContent = movementError
+  ? 'Venda concluída, mas houve erro ao registrar a movimentação: ' + movementError.message
+  : 'Venda registrada e saída de estoque lançada no histórico! Total: ' +
+    total.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
 
     await loadProducts();
     await loadSales();
