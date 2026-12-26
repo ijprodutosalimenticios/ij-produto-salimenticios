@@ -316,7 +316,8 @@ db.auth.getSession().then(async({data})=>{
  await loadCustomers();
  }
 });
-  async function saveSale() {
+  
+async function saveSale() {
   const msg = document.getElementById('saleMsg');
   const customerId = document.getElementById('saleCustomer').value;
   const productId = document.getElementById('saleProduct').value;
@@ -336,6 +337,12 @@ db.auth.getSession().then(async({data})=>{
 
   const unitPrice = Number(product.sale_price);
   const total = unitPrice * quantity;
+  const estoqueAtual = Number(product.stock_quantity || 0);
+
+  if (estoqueAtual < quantity) {
+    msg.textContent = 'Estoque insuficiente. Disponível: ' + estoqueAtual;
+    return;
+  }
 
   msg.textContent = 'Salvando venda...';
 
@@ -362,12 +369,26 @@ db.auth.getSession().then(async({data})=>{
 
     if (itemError) throw itemError;
 
-    msg.textContent = 'Venda registrada com sucesso! Total: ' + money(total);
+    const { error: stockError } = await db
+      .from('products')
+      .update({
+        stock_quantity: estoqueAtual - quantity
+      })
+      .eq('id', productId);
+
+    if (stockError) throw stockError;
+
+    msg.textContent = 'Venda registrada e estoque atualizado!';
+
+    await loadProducts();
+    await loadSales();
+    await loadDashboard();
 
   } catch (error) {
     msg.textContent = 'Erro ao salvar venda: ' + error.message;
   }
-  }
+}
+
   function calculateSaleTotal(){
   const productId = document.getElementById('saleProduct').value;
   const quantity = Number(document.getElementById('saleQuantity').value) || 0;
