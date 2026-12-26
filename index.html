@@ -151,7 +151,7 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 
 <script>
 document.body.insertAdjacentHTML('afterbegin',
-'<div style="background:yellow;color:black;padding:15px;font-size:18px">JAVASCRIPT FUNCIONANDO</div>');
+
 
 const URL_SUPA='https://esmzobocvdanpofvgdif.supabase.co';
 const KEY_SUPA='sb_publishable_2VIAIzMkazqdvCS-MaxkPA_WHsmeUxr';
@@ -164,7 +164,7 @@ let products=[];
 let customers=[];
 
 async function login() {
-  alert('A função login começou!');
+  
   window.login = login;
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
@@ -178,12 +178,12 @@ async function login() {
     msg.textContent = 'Erro: cliente Supabase não inicializado';
     return;
     }
-alert('Agora vou chamar o Supabase');
+
     const { data, error } = await db.auth.signInWithPassword({
       email: email,
       password: password
     });
-alert('O Supabase respondeu');
+
     if (error) {
       msg.textContent = 'Erro no login: ' + error.message;
       return;
@@ -195,7 +195,7 @@ console.log('window.db:', window.db);
 console.log('supabase global:', window.supabase);
     document.getElementById('login').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
-alert('LOGIN OK! Vou carregar os produtos.');
+
     await loadProducts();
     await loadCustomers();
     showPage('home');
