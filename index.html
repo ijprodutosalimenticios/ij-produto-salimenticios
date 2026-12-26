@@ -743,7 +743,20 @@ async function addStock() {
     msg.textContent = 'Erro ao atualizar estoque: ' + erroUpdate.message;
     return;
   }
+const { error: movementError } = await db
+    .from('inventory_movements')
+    .insert({
+        product_id: id,
+        movement_type: 'entrada',
+        quantity: quantidade,
+        note: 'Reposição de estoque'
+    });
 
+if (movementError) {
+    msg.textContent = 'Estoque atualizado, mas erro no histórico: ' + movementError.message;
+    await loadProducts();
+    return;
+}
   msg.textContent = 'Entrada registrada com sucesso!';
   document.getElementById('stockQuantity').value = 1;
 
