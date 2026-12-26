@@ -224,7 +224,7 @@ async function loadProducts(){
 
   const {data, error} = await db
     .from('products')
-    .select('id,name,sale_price,unit')
+    .select('id,name,sale_price,unit,stock_quantity,min_stock')
     .order('name');
 
   if(error){
