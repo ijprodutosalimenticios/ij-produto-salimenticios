@@ -579,7 +579,96 @@ async function loadDashboard() {
     `;
   }).join('');
               }
+async function loadStock() {
+  const list = document.getElementById('stockList');
+  const select = document.getElementById('stockProduct');
+  const msg = document.getElementById('stockMsg');
 
+  list.textContent = 'Carregando estoque...';
+
+  const { data, error } = await db
+    .from('products')
+    .select('id, name, stock_quantity, min_stock')
+    .order('name');
+
+  if (error) {
+    list.textContent = 'Erro ao carregar estoque: ' + error.message;
+    return;
+  }
+
+  select.innerHTML = '<option value="">Selecione o produto</option>';
+
+  data.forEach(produto => {
+    const option = document.createElement('option');
+    option.value = produto.id;
+    option.textContent = produto.name;
+    select.appendChild(option);
+  });
+
+  list.innerHTML = '';
+
+  data.forEach(produto => {
+    const quantidade = Number(produto.stock_quantity || 0);
+    const minimo = Number(produto.min_stock || 0);
+
+    const item = document.createElement('div');
+    item.className = 'notice';
+
+    item.innerHTML = `
+      <strong>${produto.name}</strong>
+      <p>Estoque: ${quantidade}</p>
+      <p>Mínimo: ${minimo}</p>
+      <p>${quantidade <= minimo ? '⚠️ Estoque baixo' : 'Disponível'}</p>
+    `;
+
+    list.appendChild(item);
+  });
+
+  msg.textContent = 'Estoque atualizado.';
+}
+
+async function addStock() {
+  const id = document.getElementById('stockProduct').value;
+  const quantidade = Number(
+    document.getElementById('stockQuantity').value
+  );
+  const msg = document.getElementById('stockMsg');
+
+  if (!id || quantidade <= 0) {
+    msg.textContent = 'Selecione um produto e informe uma quantidade válida.';
+    return;
+  }
+
+  const { data, error } = await db
+    .from('products')
+    .select('stock_quantity')
+    .eq('id', id)
+    .single();
+
+  if (error) {
+    msg.textContent = 'Erro ao consultar produto: ' + error.message;
+    return;
+  }
+
+  const estoqueAtual = Number(data.stock_quantity || 0);
+
+  const { error: erroUpdate } = await db
+    .from('products')
+    .update({
+      stock_quantity: estoqueAtual + quantidade
+    })
+    .eq('id', id);
+
+  if (erroUpdate) {
+    msg.textContent = 'Erro ao atualizar estoque: ' + erroUpdate.message;
+    return;
+  }
+
+  msg.textContent = 'Entrada registrada com sucesso!';
+  document.getElementById('stockQuantity').value = 1;
+
+  await loadStock();
+      }
 </script>
 </body>
 </html>
