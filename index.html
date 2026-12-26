@@ -114,6 +114,13 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 
   <h3>Estoque disponível</h3>
   <div id="stockList"></div>
+  <h3>Histórico de movimentações</h3>
+
+<button onclick="loadMovementHistory()">
+  Atualizar histórico
+</button>
+
+<div id="movementHistory"></div>
 </div>
 
 <div id="sales" class="page card hidden">
@@ -774,6 +781,49 @@ if (movementError) {
 
   await loadStock();
       }
+  async function loadMovementHistory() {
+  const box = document.getElementById('movementHistory');
+
+  box.textContent = 'Carregando histórico...';
+
+  const { data, error } = await db
+    .from('inventory_movements')
+    .select('product_id, quantity, movement_type, note, created_at')
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  if (error) {
+    box.textContent = 'Erro ao carregar histórico: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = 'Nenhuma movimentação registrada.';
+    return;
+  }
+
+  box.innerHTML = data.map(m => {
+    const produto = products.find(
+      p => String(p.id) === String(m.product_id)
+    );
+
+    const nome = produto ? produto.name : 'Produto';
+
+    const dataMovimento = m.created_at
+      ? new Date(m.created_at).toLocaleString('pt-BR')
+      : '-';
+
+    return `
+      <div class="notice">
+        <strong>${safe(nome)}</strong>
+        <p>Tipo: ${safe(m.movement_type)}</p>
+        <p>Quantidade: ${m.quantity}</p>
+        <p>Data: ${dataMovimento}</p>
+        <p>Observação: ${safe(m.note || '-')}</p>
+      </div>
+    `;
+  }).join('');
+  }
 </script>
 </body>
 </html>
