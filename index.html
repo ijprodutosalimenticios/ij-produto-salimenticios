@@ -163,46 +163,58 @@ const db = supabaseClient;
 let products=[];
 let customers=[];
 
+
 async function login() {
-  
-  window.login = login;
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const msg = document.getElementById('loginMsg');
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const msg = document.getElementById('loginMsg');
 
-  msg.style.display = 'block';
-  msg.textContent = 'Conectando ao Supabase...';
+    msg.style.display = 'block';
 
-  try {
-    if (!window.db) {
-    msg.textContent = 'Erro: cliente Supabase não inicializado';
-    return;
+    if (!email || !password) {
+        msg.textContent = 'Digite seu e-mail e sua senha.';
+        return;
     }
 
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
+    msg.textContent = 'Conectando ao Supabase...';
 
-    if (error) {
-      msg.textContent = 'Erro no login: ' + error.message;
-      return;
+    try {
+        const client = window.db;
+
+        if (!client || !client.auth) {
+            throw new Error('Cliente Supabase não inicializado.');
+        }
+
+        const { data, error } =
+            await client.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data.session) {
+            throw new Error('Sessão não foi criada.');
+        }
+
+        msg.textContent = 'Login confirmado!';
+
+        document.getElementById('login')
+            .classList.add('hidden');
+
+        document.getElementById('app')
+            .classList.remove('hidden');
+
+        await loadProducts();
+        await loadCustomers();
+
+        showPage('home');
+
+    } catch (error) {
+        msg.textContent = 'Falha no login: ' + error.message;
     }
-
-    msg.textContent = 'Login realizado! Carregando sistema...';
-console.log('db local:', db);
-console.log('window.db:', window.db);
-console.log('supabase global:', window.supabase);
-    document.getElementById('login').classList.add('hidden');
-    document.getElementById('app').classList.remove('hidden');
-
-    await loadProducts();
-    await loadCustomers();
-    showPage('home');
-
-  } catch (error) {
-    msg.textContent = 'Erro no sistema: ' + error.message;
-  }
 }
 
 async function logout(){
