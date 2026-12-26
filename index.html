@@ -449,7 +449,15 @@ async function saveSale() {
 
       throw error;
     }
-
+    const { error: movementError } = await db
+      .from('inventory_movements')
+      .insert({
+        product_id: productId,
+        order_id: orderId,
+        movement_type: 'sale',
+        quantity: quantity,
+        note: 'Saída por venda'
+      });
     msg.textContent =
       'Venda registrada com sucesso! Total: ' +
       total.toLocaleString('pt-BR', {
@@ -816,7 +824,13 @@ if (movementError) {
     return `
       <div class="notice">
         <strong>${safe(nome)}</strong>
-        <p>Tipo: ${safe(m.movement_type)}</p>
+        <p>Tipo: ${
+  m.movement_type === 'entry' ? 'Entrada' :
+  m.movement_type === 'sale' ? 'Venda' :
+  m.movement_type === 'adjustment' ? 'Ajuste' :
+  m.movement_type === 'exit' ? 'Saída' :
+  safe(m.movement_type)
+}</p>
         <p>Quantidade: ${m.quantity}</p>
         <p>Data: ${dataMovimento}</p>
         <p>Observação: ${safe(m.note || '-')}</p>
