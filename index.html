@@ -403,7 +403,7 @@ async function saveSale() {
     // Buscar o produto diretamente no Supabase
     const { data: product, error: productError } = await db
       .from('products')
-      .select('id,name,sale_price,stock_quantity')
+      .select('id,name,sale_price,cost_price,unit,stock_quantity')
       .eq('id', productId)
       .single();
 
@@ -473,11 +473,14 @@ async function saveSale() {
       const { error: itemError } = await db
         .from('order_items')
         .insert({
-          order_id: order.id,
-          product_id: productId,
-          quantity: quantity,
-          unit_price: unitPrice
-        });
+    order_id: order.id,
+    product_id: productId,
+    product_name: product.name,
+    unit: product.unit,
+    quantity: quantity,
+    unit_price: unitPrice,
+    unit_cost: Number(product.cost_price)
+});
 
       if (itemError) throw itemError;
 
