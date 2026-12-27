@@ -949,6 +949,15 @@ async function loadFinance() {
     grossBox.textContent = money(lucroBruto);
     expensesBox.textContent = money(totalDespesas);
     netBox.textContent = money(lucroLiquido);
+    const margemLucro = faturamento > 0
+  ? (lucroLiquido / faturamento) * 100
+  : 0;
+
+document.getElementById('financeMargin').textContent =
+  margemLucro.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + '%';
 
     // Listar despesas
     listBox.innerHTML = (despesas || []).map(d => `
