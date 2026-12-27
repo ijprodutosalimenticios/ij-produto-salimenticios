@@ -158,7 +158,47 @@ footer{text-align:center;color:#748078;padding:20px;font-size:12px}
 <button onclick="loadSales()">Atualizar histórico</button>
 <div id="salesList" class="notice"></div>
 </div>
+<div id="finance" class="page card hidden">
+  <h2>Financeiro IJ</h2>
 
+  <h3>Registrar despesa</h3>
+
+  <label>Descrição</label>
+  <input id="expenseDescription" placeholder="Ex.: combustível">
+
+  <label>Categoria</label>
+  <select id="expenseCategory">
+    <option value="Transporte">Transporte</option>
+    <option value="Combustível">Combustível</option>
+    <option value="Compra de mercadorias">Compra de mercadorias</option>
+    <option value="Alimentação">Alimentação</option>
+    <option value="Outros">Outros</option>
+  </select>
+
+  <label>Valor da despesa (R$)</label>
+  <input id="expenseAmount" type="number" min="0.01" step="0.01">
+
+  <label>Data</label>
+  <input id="expenseDate" type="date">
+
+  <button onclick="saveExpense()">Salvar despesa</button>
+
+  <div id="expenseMsg" class="notice"></div>
+
+  <h3>Resumo financeiro</h3>
+
+  <p>Faturamento: <strong id="financeRevenue">R$ 0,00</strong></p>
+  <p>Despesas: <strong id="financeExpenses">R$ 0,00</strong></p>
+  <p>Saldo após despesas: <strong id="financeBalance">R$ 0,00</strong></p>
+
+  <div class="notice">
+    O saldo após despesas ainda não considera o custo das mercadorias vendidas.
+  </div>
+
+  <h3>Despesas registradas</h3>
+  <button onclick="loadFinance()">Atualizar financeiro</button>
+  <div id="expenseList"></div>
+</div>
 </section>
 </main>
 
