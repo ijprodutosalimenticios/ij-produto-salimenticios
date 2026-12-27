@@ -841,15 +841,20 @@ async function saveExpense() {
 }
 
 
+
 async function loadFinance() {
   const revenueBox = document.getElementById('financeRevenue');
+  const costBox = document.getElementById('financeCost');
+  const grossBox = document.getElementById('financeGrossProfit');
   const expensesBox = document.getElementById('financeExpenses');
-  const balanceBox = document.getElementById('financeBalance');
+  const netBox = document.getElementById('financeNetProfit');
   const listBox = document.getElementById('expenseList');
 
   revenueBox.textContent = 'Carregando...';
+  costBox.textContent = 'Carregando...';
+  grossBox.textContent = 'Carregando...';
   expensesBox.textContent = 'Carregando...';
-  balanceBox.textContent = 'Carregando...';
+  netBox.textContent = 'Carregando...';
 
   try {
     const agora = new Date();
@@ -867,41 +872,81 @@ async function loadFinance() {
       23, 59, 59
     ).toISOString();
 
-    const dataHoje = agora.getFullYear() + '-' +
+    const dataHoje =
+      agora.getFullYear() + '-' +
       String(agora.getMonth() + 1).padStart(2, '0') + '-' +
       String(agora.getDate()).padStart(2, '0');
 
+    // Buscar vendas do mês
     const { data: vendas, error: erroVendas } = await db
       .from('orders')
-      .select('total, created_at')
+      .select('id,total,created_at')
       .gte('created_at', inicioMes)
       .lte('created_at', hoje);
 
     if (erroVendas) throw erroVendas;
 
+    // Buscar os itens dessas vendas e seus custos históricos
+    const idsVendas = (vendas || []).map(v => v.id);
+
+    let itens = [];
+
+    if (idsVendas.length > 0) {
+      const { data: dadosItens, error: erroItens } = await db
+        .from('order_items')
+        .select('order_id,quantity,unit_cost')
+        .in('order_id', idsVendas);
+
+      if (erroItens) throw erroItens;
+
+      itens = dadosItens || [];
+    }
+
+    // Buscar despesas do mês
     const { data: despesas, error: erroDespesas } = await db
       .from('expenses')
-      .select('description, category, amount, expense_date')
+      .select('description,category,amount,expense_date')
       .gte('expense_date', inicioMes.slice(0, 10))
       .lte('expense_date', dataHoje)
       .order('expense_date', { ascending: false });
 
     if (erroDespesas) throw erroDespesas;
 
+    // Somar faturamento
     const faturamento = (vendas || []).reduce(
-      (soma, venda) => soma + Number(venda.total || 0), 0
+      (soma, venda) => soma + Number(venda.total || 0),
+      0
     );
 
+    // Somar custo das mercadorias vendidas
+    const custoMercadorias = itens.reduce(
+      (soma, item) =>
+        soma + (
+          Number(item.unit_cost || 0) *
+          Number(item.quantity || 0)
+        ),
+      0
+    );
+
+    // Somar despesas operacionais
     const totalDespesas = (despesas || []).reduce(
-      (soma, despesa) => soma + Number(despesa.amount || 0), 0
+      (soma, despesa) =>
+        soma + Number(despesa.amount || 0),
+      0
     );
 
-    const saldo = faturamento - totalDespesas;
+    // Calcular lucro bruto e líquido
+    const lucroBruto = faturamento - custoMercadorias;
+    const lucroLiquido = lucroBruto - totalDespesas;
 
+    // Atualizar painel financeiro
     revenueBox.textContent = money(faturamento);
+    costBox.textContent = money(custoMercadorias);
+    grossBox.textContent = money(lucroBruto);
     expensesBox.textContent = money(totalDespesas);
-    balanceBox.textContent = money(saldo);
+    netBox.textContent = money(lucroLiquido);
 
+    // Listar despesas
     listBox.innerHTML = (despesas || []).map(d => `
       <div class="notice">
         <strong>${safe(d.description)}</strong>
@@ -913,11 +958,16 @@ async function loadFinance() {
 
   } catch (error) {
     revenueBox.textContent = 'Erro';
+    costBox.textContent = 'Erro';
+    grossBox.textContent = 'Erro';
     expensesBox.textContent = 'Erro';
-    balanceBox.textContent = 'Erro';
-    listBox.textContent = 'Erro ao carregar financeiro: ' + error.message;
+    netBox.textContent = 'Erro';
+
+    listBox.textContent =
+      'Erro ao carregar financeiro: ' + error.message;
   }
-           }
+}
+
 async function addStock() {
   const id = document.getElementById('stockProduct').value;
   const quantidade = Number(
