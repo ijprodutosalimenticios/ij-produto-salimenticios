@@ -939,6 +939,9 @@ async function loadFinance() {
     // Calcular lucro bruto e líquido
     const lucroBruto = faturamento - custoMercadorias;
     const lucroLiquido = lucroBruto - totalDespesas;
+    const margemLucro = faturamento > 0
+  ? (lucroLiquido / faturamento) * 100
+  : 0;
 
     // Atualizar painel financeiro
     revenueBox.textContent = money(faturamento);
