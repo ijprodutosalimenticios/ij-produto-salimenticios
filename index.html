@@ -472,19 +472,18 @@ async function saveSale() {
 
       // Registrar o produto vendido
       const { error: itemError } = await db
-        .from('order_items')
-        .insert({
+  .from('order_items')
+  .insert({
     order_id: order.id,
     product_id: productId,
     product_name: product.name,
     unit: product.unit,
     quantity: quantity,
     unit_price: unitPrice,
-unit_cost: unitCost
-    unit_cost: Number(product.cost_price)
-});
+    unit_cost: unitCost
+  });
 
-      if (itemError) throw itemError;
+if (itemError) throw itemError;
 
     } catch (error) {
       // Tentar desfazer o desconto se a venda não foi gravada
