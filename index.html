@@ -782,7 +782,128 @@ async function loadStock() {
 
   msg.textContent = 'Estoque atualizado.';
 }
+async function saveExpense() {
+  const msg = document.getElementById('expenseMsg');
 
+  const description = document.getElementById('expenseDescription').value.trim();
+  const category = document.getElementById('expenseCategory').value;
+  const amount = Number(document.getElementById('expenseAmount').value);
+  const expenseDate = document.getElementById('expenseDate').value;
+
+  if (!description || amount <= 0 || !expenseDate) {
+    msg.textContent = 'Preencha descrição, valor e data.';
+    return;
+  }
+
+  msg.textContent = 'Salvando despesa...';
+
+  try {
+    const { data: userData, error: userError } = await db.auth.getUser();
+
+    if (userError) throw userError;
+
+    const { error } = await db
+      .from('expenses')
+      .insert({
+        description: description,
+        category: category,
+        amount: amount,
+        expense_date: expenseDate,
+        created_by: userData.user.id
+      });
+
+    if (error) throw error;
+
+    msg.textContent = 'Despesa registrada com sucesso!';
+
+    document.getElementById('expenseDescription').value = '';
+    document.getElementById('expenseAmount').value = '';
+
+    await loadFinance();
+
+  } catch (error) {
+    msg.textContent = 'Erro ao salvar despesa: ' + error.message;
+  }
+}
+
+
+async function loadFinance() {
+  const revenueBox = document.getElementById('financeRevenue');
+  const expensesBox = document.getElementById('financeExpenses');
+  const balanceBox = document.getElementById('financeBalance');
+  const listBox = document.getElementById('expenseList');
+
+  revenueBox.textContent = 'Carregando...';
+  expensesBox.textContent = 'Carregando...';
+  balanceBox.textContent = 'Carregando...';
+
+  try {
+    const agora = new Date();
+
+    const inicioMes = new Date(
+      agora.getFullYear(),
+      agora.getMonth(),
+      1
+    ).toISOString();
+
+    const hoje = new Date(
+      agora.getFullYear(),
+      agora.getMonth(),
+      agora.getDate(),
+      23, 59, 59
+    ).toISOString();
+
+    const dataHoje = agora.getFullYear() + '-' +
+      String(agora.getMonth() + 1).padStart(2, '0') + '-' +
+      String(agora.getDate()).padStart(2, '0');
+
+    const { data: vendas, error: erroVendas } = await db
+      .from('orders')
+      .select('total, created_at')
+      .gte('created_at', inicioMes)
+      .lte('created_at', hoje);
+
+    if (erroVendas) throw erroVendas;
+
+    const { data: despesas, error: erroDespesas } = await db
+      .from('expenses')
+      .select('description, category, amount, expense_date')
+      .gte('expense_date', inicioMes.slice(0, 10))
+      .lte('expense_date', dataHoje)
+      .order('expense_date', { ascending: false });
+
+    if (erroDespesas) throw erroDespesas;
+
+    const faturamento = (vendas || []).reduce(
+      (soma, venda) => soma + Number(venda.total || 0), 0
+    );
+
+    const totalDespesas = (despesas || []).reduce(
+      (soma, despesa) => soma + Number(despesa.amount || 0), 0
+    );
+
+    const saldo = faturamento - totalDespesas;
+
+    revenueBox.textContent = money(faturamento);
+    expensesBox.textContent = money(totalDespesas);
+    balanceBox.textContent = money(saldo);
+
+    listBox.innerHTML = (despesas || []).map(d => `
+      <div class="notice">
+        <strong>${safe(d.description)}</strong>
+        <p>Categoria: ${safe(d.category || 'Outros')}</p>
+        <p>Data: ${safe(d.expense_date || '-')}</p>
+        <p>Valor: <strong>${money(d.amount)}</strong></p>
+      </div>
+    `).join('') || 'Nenhuma despesa registrada neste mês.';
+
+  } catch (error) {
+    revenueBox.textContent = 'Erro';
+    expensesBox.textContent = 'Erro';
+    balanceBox.textContent = 'Erro';
+    listBox.textContent = 'Erro ao carregar financeiro: ' + error.message;
+  }
+           }
 async function addStock() {
   const id = document.getElementById('stockProduct').value;
   const quantidade = Number(
