@@ -414,7 +414,7 @@ async function saveSale() {
     // Buscar o produto diretamente no Supabase
     const { data: product, error: productError } = await db
       .from('products')
-      .select('id,name,sale_price,cost_price,stock_quantity')
+      .select('id,name,sale_price,cost_price,stock_quantity,unit')
       .eq('id', productId)
       .single();
 
@@ -427,6 +427,10 @@ async function saveSale() {
 
     const unitPrice = Number(product.sale_price);
     const unitCost = Number(product.cost_price);
+    if (!Number.isFinite(unitCost) || unitCost < 0) {
+  msg.textContent = 'Custo do produto inválido. Confira o cadastro.';
+  return;
+    }
     const estoqueAtual = Number(product.stock_quantity);
 
     if (!Number.isFinite(unitPrice) || unitPrice < 0) {
