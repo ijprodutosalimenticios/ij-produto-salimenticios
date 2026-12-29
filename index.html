@@ -303,7 +303,7 @@ async function loadProducts(){
 
   const {data, error} = await db
     .from('products')
-    .select('id,name,sale_price,unit,stock_quantity,min_stock')
+    .select('id,name,sale_price,unit,stock_quantity,min_stock,image_url')
     .order('name');
 
   if(error){
@@ -340,8 +340,9 @@ function renderProducts(){
   document.getElementById('products').innerHTML=
   list.length ? list.map(p=>`
     <div class="product">
-      <div class="product-icon">🛒</div>
-      <h3>${safe(p.name)}</h3>
+      ${p.image_url ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;">` : '<div class="product-icon">🛒</div>'}
+<h3>${safe(p.name)}</h3>
+      
       <div class="price">${money(p.sale_price)}</div>
       <p class="small">${safe(p.unit||'Unidade / cartela')}</p>
       <span class="product-tag">Disponível no catálogo</span>
